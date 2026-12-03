@@ -159,6 +159,20 @@ def ddragon(path):
             return json.load(f)
 
 
+def stat_line(desc, short):
+    """'<stats>+200 PV<br>+10 accélération…</stats>' -> '+200 PV · +10 accélération'"""
+    m = re.search(r"<stats>(.*?)</stats>", desc or "", re.S)
+    out = []
+    for part in re.split(r"<br\s*/?>", m.group(1)) if m else []:
+        t = re.sub(r"<[^>]+>", "", part).strip()
+        if not t:
+            continue
+        for a, b in short:
+            t = t.replace(a, b)
+        out.append(("+" + t) if t[0].isdigit() else t)
+    return " · ".join(out)
+
+
 def load_data():
     loc = TEXTS.get("ddragon_locale", "en_US")
     try:
@@ -175,7 +189,8 @@ def load_data():
             d = {"id": i, "en": it["name"], "name": tr.get(iid, {}).get("name", it["name"]),
                  "price": it.get("gold", {}).get("total", 0), "buy": it.get("gold", {}).get("purchasable", False),
                  "frm": [int(x) for x in it.get("from", []) if x.isdigit()],
-                 "stats": it.get("stats", {}), "tags": it.get("tags", [])}
+                 "stats": it.get("stats", {}), "tags": it.get("tags", []),
+                 "fx": stat_line(tr.get(iid, it).get("description", ""), TEXTS.get("stat_short", []))}
             BYID[i] = d
             if d["buy"] and (it["name"] not in ITEMS or i < ITEMS[it["name"]]["id"]):
                 ITEMS[it["name"]] = d
@@ -273,7 +288,7 @@ BUILDS = {
             "late": [["Void Staff"], ["Morellonomicon"]]},
 }
 # ---------- Online updates from the GitHub repository ----------
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 REPO_RAW = "https://raw.githubusercontent.com/rivs-k/lol-shop-advisor/main/"
 UPDATABLE = {"shop_advisor.py", "Start.bat", "README.md", "shop_default.json", "builds.json"}
 
@@ -483,7 +498,7 @@ def profile(players):
 def item_view(name, why="", owned=False, kind="core"):
     it = ITEMS[name]
     return {"name": it["name"], "en": it["en"], "price": it["price"], "why": why, "owned": owned, "kind": kind,
-            "id": it["id"], "key": name}
+            "id": it["id"], "fx": it.get("fx", ""), "key": name}
 
 
 def advise(g):
@@ -715,7 +730,7 @@ def advise(g):
                         elif depth < 1:
                             out += affordable(d["frm"], depth + 1)
                     return out
-                parts = [{"name": d["name"], "price": d["price"], "id": d["id"]}
+                parts = [{"name": d["name"], "price": d["price"], "id": d["id"], "fx": d.get("fx", "")}
                          for d in sorted(affordable(it["frm"]), key=lambda d: -d["price"])[:3]]
             nxt = dict(target, missing=missing, parts=parts)
 
@@ -866,7 +881,7 @@ document.getElementById('sub').innerHTML=`${esc(s.champ)} · ${esc(s.role_label)
 const n=s.next;let h='';
 if(n){h+=`<div class="big"><div class="lab">${esc(f('page.buy_now'))}</div><div class="name">${ico(n.id,'ic')}${esc(n.name)}</div>
 <div>${n.missing?esc(f('ui.price_missing',{price:n.price,missing:n.missing})):`<span class="ok">${esc(f('ui.can_buy',{price:n.price}))}</span>`}</div>
-${n.missing&&n.parts.length?`<div class="e" style="margin-top:6px">${esc(f('ui.parts',{item:n.parts[0].name,price:n.parts[0].price}))}</div>`:''}
+${n.missing&&n.parts.length?`<div class="e" style="margin-top:6px">${esc(f(n.parts[0].fx?'ui.parts_fx':'ui.parts',{item:n.parts[0].name,price:n.parts[0].price,fx:n.parts[0].fx||''}))}</div>`:''}
 <div class="pq">💡 ${esc(n.why)}</div></div>`}else h+=`<div class="big"><div class="name">${esc(f('ui.build_done'))}</div></div>`;
 const ad=s.adc;
 if(ad)h+=`<div class="card" style="margin-bottom:18px;border-color:var(--gold)"><h2>${esc(f('page.your_adc',{champ:ad.champ}))}</h2><div>${esc(ad.kda)} · <span class="gold">${ad.gold} ${esc(f('ui.gold'))}</span> · ${esc(ad.style_label)}${ad.fed?` · <b style="color:var(--teal)">${esc(f('page.ahead'))}</b>`:''}${ad.weak?` · <b style="color:var(--red)">${esc(f('page.behind'))}</b>`:''}</div><div class="e">${ad.items.map(esc).join(' · ')||'-'}</div></div>`;
@@ -1172,8 +1187,9 @@ def overlay():
     head = L(info, fg=GOLD, font=(F, 7, "bold"))
     head_txt = lambda t: "◆  " + t
     name = L(info, fg=GOLD2, font=(F, 12, "bold"), wraplength=OW - 2 * PX - int(60 * SC))
+    fx = L(info, fg=TEAL, font=(F, 8), wraplength=OW - 2 * PX - int(60 * SC))
     money = L(info, fg=GOLD, font=(F, 9))
-    for w in (head, name, money):
+    for w in (head, name, fx, money):
         w.pack(fill="x")
     sep = tk.Canvas(full, bg=BG, height=int(9 * SC), highlightthickness=0, bd=0)
 
@@ -1420,6 +1436,7 @@ def overlay():
         if shop:
             if not ok:
                 set_icon("")
+                fx.config(text="")
                 head.config(text=head_txt(T("ui.app_title")))
                 name.config(text=T("ui.waiting"))
                 money.config(text="")
@@ -1427,17 +1444,18 @@ def overlay():
             else:
                 head.config(text=head_txt(T("ui.buy_header", gold=s["gold"]) + ("   ·   DEMO" if s.get("demo") else "")))
                 if not n:
-                    set_icon(""); name.config(text=T("ui.build_done")); money.config(text="")
+                    set_icon(""); fx.config(text=""); name.config(text=T("ui.build_done")); money.config(text="")
                 else:
                     set_icon(icon_for(n.get("id")))
                     name.config(text=n["name"])
+                    fx.config(text=n.get("fx", ""))
                     if n["missing"]:
                         money.config(text=T("ui.price_missing", price=n["price"], missing=n["missing"]), fg=GOLD)
                     else:
                         money.config(text="✓ " + T("ui.can_buy", price=n["price"]), fg=TEAL)
                 set_lower([
                     (why, ("💡 " + n["why"]) if n else "", (0, 4)),
-                    (set_pico(n["parts"][0].get("id") if n and n["missing"] and n["parts"] else None) or parts, T("ui.parts", item=n["parts"][0]["name"], price=n["parts"][0]["price"]) if n and n["missing"] and n["parts"] else "", (0, 2)),
+                    (set_pico(n["parts"][0].get("id") if n and n["missing"] and n["parts"] else None) or parts, T("ui.parts_fx" if n["parts"][0].get("fx") else "ui.parts", item=n["parts"][0]["name"], price=n["parts"][0]["price"], fx=n["parts"][0].get("fx", "")) if n and n["missing"] and n["parts"] else "", (0, 2)),
                 ])
             full.pack(fill="x", before=warn if warn.winfo_manager() else None)
         else:
