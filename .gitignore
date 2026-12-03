@@ -1,0 +1,7 @@
+# Created on each PC
+cache/
+diagnostic/
+backup/
+shop_signature.json
+__pycache__/
+*.pyc
