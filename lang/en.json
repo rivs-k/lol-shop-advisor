@@ -189,5 +189,16 @@
   "tip.cc": "Lots of crowd control on the enemy team: don't walk forward alone.",
   "tip.adc_weak": "{champ} dies a lot ({kda}): stay close to your ADC and protect them.",
   "tip.adc_fed": "{champ} is ahead ({kda}): your ADC can win the game, protect them first.",
-  "tip.role_guess": "The game doesn't say your role: I assumed {role}. You can set it in config.json."
+  "tip.role_guess": "The game doesn't say your role: I assumed {role}. You can set it in config.json.",
+  "ui.parts_fx": "Not enough gold? Buy {item} first ({price} g): {fx}",
+  "stat_short": [
+    [
+      "Base Mana Regen",
+      "Mana Regen"
+    ],
+    [
+      "Heal and Shield Power",
+      "Heal & Shield"
+    ]
+  ]
 }

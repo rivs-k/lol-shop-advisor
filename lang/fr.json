@@ -189,5 +189,32 @@
   "tip.cc": "Beaucoup de contrôles en face : ne t'avance pas seul.",
   "tip.adc_weak": "{champ} meurt souvent ({kda}) : reste près de ton ADC et protège-le.",
   "tip.adc_fed": "{champ} est en avance ({kda}) : c'est ton ADC qui peut gagner la partie, protège-le en priorité.",
-  "tip.role_guess": "Le jeu n'indique pas ton rôle : j'ai supposé {role}. Tu peux le choisir dans config.json."
+  "tip.role_guess": "Le jeu n'indique pas ton rôle : j'ai supposé {role}. Tu peux le choisir dans config.json.",
+  "ui.parts_fx": "Pas assez d'or ? Achète d'abord {item} ({price} po) : {fx}",
+  "stat_short": [
+    [
+      "de régénération de base du mana",
+      "régén. mana"
+    ],
+    [
+      "régénération de base du mana",
+      "régén. mana"
+    ],
+    [
+      "d'efficacité des soins et boucliers",
+      "soins et boucliers"
+    ],
+    [
+      "accélération de compétence",
+      "accélération"
+    ],
+    [
+      "de vitesse de déplacement",
+      "vitesse"
+    ],
+    [
+      "vitesse de déplacement",
+      "vitesse"
+    ]
+  ]
 }
