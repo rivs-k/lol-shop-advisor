@@ -1,0 +1,68 @@
+{
+  "version": "2026-12-03",
+  "patch": "16.23",
+  "_help": "Edit this file on GitHub to change the recommended builds for everyone. Each core slot lists alternatives: the first item that exists in the current patch is used. Add an explanation for a new item in texts.fr / texts.en as \"item.<English item name>\".",
+  "builds": {
+    "mk": {
+      "start": ["Doran's Blade", "Health Potion"],
+      "boots": "Berserker's Greaves",
+      "core": [["Yun Tal Wildarrows", "Kraken Slayer"], ["Infinity Edge"], ["Navori Flickerblade", "Phantom Dancer"]],
+      "late": [["Bloodthirster"], ["Lord Dominik's Regards"]]
+    },
+    "mg": {
+      "start": ["Doran's Ring", "Health Potion"],
+      "boots": "Sorcerer's Shoes",
+      "core": [["Luden's Echo", "Malignance"], ["Shadowflame"], ["Rabadon's Deathcap"]],
+      "late": [["Void Staff"], ["Zhonya's Hourglass"]]
+    },
+    "ap": {
+      "start": ["Doran's Ring", "Health Potion"],
+      "boots": "Sorcerer's Shoes",
+      "core": [["Hextech Rocketbelt", "Stormsurge"], ["Shadowflame"], ["Rabadon's Deathcap"]],
+      "late": [["Zhonya's Hourglass"], ["Void Staff"]]
+    },
+    "ah": {
+      "start": ["Doran's Ring", "Health Potion"],
+      "boots": "Berserker's Greaves",
+      "core": [["Nashor's Tooth"], ["Guinsoo's Rageblade"], ["Rabadon's Deathcap"]],
+      "late": [["Void Staff"], ["Zhonya's Hourglass"]]
+    },
+    "aa": {
+      "start": ["Doran's Blade", "Health Potion"],
+      "boots": "Ionian Boots of Lucidity",
+      "core": [["Youmuu's Ghostblade"], ["Voltaic Cyclosword", "Hubris"], ["Serylda's Grudge"]],
+      "late": [["Edge of Night"], ["Axiom Arc"]]
+    },
+    "br": {
+      "start": ["Doran's Blade", "Health Potion"],
+      "boots": "Plated Steelcaps",
+      "core": [["Black Cleaver", "Trinity Force"], ["Sterak's Gage"], ["Death's Dance"]],
+      "late": [["Spirit Visage"], ["Maw of Malmortius"]]
+    },
+    "tk": {
+      "start": ["Doran's Shield", "Health Potion"],
+      "boots": "Plated Steelcaps",
+      "core": [["Sunfire Aegis", "Hollow Radiance"], ["Jak'Sho, The Protean"], ["Thornmail"]],
+      "late": [["Kaenic Rookern"], ["Frozen Heart"]]
+    },
+    "en": {
+      "start": ["World Atlas", "Health Potion"],
+      "boots": "Ionian Boots of Lucidity",
+      "core": [["Moonstone Renewer", "Echoes of Helia"], ["Redemption"], ["Staff of Flowing Water"]],
+      "late": [["Mikael's Blessing"], ["Dawncore"]]
+    },
+    "tks": {
+      "start": ["World Atlas", "Health Potion"],
+      "boots": "Plated Steelcaps",
+      "core": [["Locket of the Iron Solari"], ["Knight's Vow"], ["Zeke's Convergence"]],
+      "late": [["Frozen Heart"], ["Thornmail"]]
+    },
+    "mgs": {
+      "start": ["World Atlas", "Health Potion"],
+      "boots": "Sorcerer's Shoes",
+      "core": [["Liandry's Torment"], ["Rylai's Crystal Scepter"], ["Zhonya's Hourglass"]],
+      "late": [["Void Staff"], ["Morellonomicon"]]
+    }
+  },
+  "texts": {"fr": {}, "en": {}}
+}

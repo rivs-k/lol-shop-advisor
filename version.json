@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "files": [
+    "shop_advisor.py",
+    "Start.bat",
+    "README.md",
+    "shop_default.json",
+    "builds.json",
+    "lang/fr.json",
+    "lang/en.json"
+  ],
+  "notes": {
+    "fr": "Première version publique.",
+    "en": "First public version."
+  }
+}
