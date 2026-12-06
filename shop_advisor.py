@@ -173,6 +173,51 @@ def stat_line(desc, short):
     return " · ".join(out)
 
 
+def active_info(desc, tags):
+    """Active effect of an item ('<active>Name</active><br>Effect'), [] if passive or a consumable."""
+    if "Consumable" in (tags or []):
+        return []
+    m = re.search(r"<active>([^<]*)</active>\s*<br>(?!\s*<active>)(.*?)(?:<br>|</mainText>|$)", desc or "", re.S)
+    if not m:
+        return []
+    txt = re.sub(r"\s*\([^)]*\)", "", re.sub(r"<[^>]+>", "", m.group(2))).strip()
+    txt = re.split(r"(?<=[.!])\s", txt)[0]
+    if len(txt) > 110:
+        txt = txt[:107].rsplit(" ", 1)[0] + "…"
+    return [m.group(1).strip(), txt]
+
+
+def inventory(me):
+    """Items in the 6 inventory slots (slot 6 is the trinket)."""
+    inv = [i for i in me.get("items", []) if isinstance(i.get("slot"), int) and 0 <= i["slot"] <= 5]
+    return inv, len({i["slot"] for i in inv}) >= 6
+
+
+def item_tree(iid, depth=0):
+    d = BYID.get(iid)
+    out = set()
+    for c in (d["frm"] if d else []):
+        out.add(c)
+        if depth < 3:
+            out |= item_tree(c, depth + 1)
+    return out
+
+
+def sell_candidate(inv, keep):
+    """Cheapest item worth selling to free a slot: consumables, then starting items, then components.
+    Never boots, the support quest item, finished items or a piece of the item you are building."""
+    best = None
+    for i in inv:
+        iid = i.get("itemID")
+        d = BYID.get(iid)
+        if not d or iid in SUPPORT_QUEST_IDS or iid in keep or "Boots" in d["tags"] or d["en"] in BOOT_NAMES or d["price"] >= 2000:
+            continue
+        rank = 0 if "Consumable" in d["tags"] else 1 if ("Lane" in d["tags"] or "Jungle" in d["tags"]) else 2
+        if not best or (rank, d["price"]) < best[0]:
+            best = ((rank, d["price"]), d)
+    return best[1] if best else None
+
+
 def load_data():
     loc = TEXTS.get("ddragon_locale", "en_US")
     try:
@@ -190,6 +235,7 @@ def load_data():
                  "price": it.get("gold", {}).get("total", 0), "buy": it.get("gold", {}).get("purchasable", False),
                  "frm": [int(x) for x in it.get("from", []) if x.isdigit()],
                  "stats": it.get("stats", {}), "tags": it.get("tags", []),
+                 "act": active_info(tr.get(iid, it).get("description", ""), it.get("tags", [])),
                  "fx": stat_line(tr.get(iid, it).get("description", ""), TEXTS.get("stat_short", []))}
             BYID[i] = d
             if d["buy"] and (it["name"] not in ITEMS or i < ITEMS[it["name"]]["id"]):
@@ -288,7 +334,7 @@ BUILDS = {
             "late": [["Void Staff"], ["Morellonomicon"]]},
 }
 # ---------- Online updates from the GitHub repository ----------
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 REPO_RAW = "https://raw.githubusercontent.com/rivs-k/lol-shop-advisor/main/"
 UPDATABLE = {"shop_advisor.py", "Start.bat", "README.md", "shop_default.json", "builds.json"}
 
@@ -498,7 +544,7 @@ def profile(players):
 def item_view(name, why="", owned=False, kind="core"):
     it = ITEMS[name]
     return {"name": it["name"], "en": it["en"], "price": it["price"], "why": why, "owned": owned, "kind": kind,
-            "id": it["id"], "fx": it.get("fx", ""), "key": name}
+            "id": it["id"], "fx": it.get("fx", ""), "act": it.get("act", []), "key": name}
 
 
 def advise(g):
@@ -734,8 +780,25 @@ def advise(g):
                          for d in sorted(affordable(it["frm"]), key=lambda d: -d["price"])[:3]]
             nxt = dict(target, missing=missing, parts=parts)
 
+
+    # ---- Full inventory: a new item needs a free slot (unless it is built from something you own)
+    inv, inv_full = inventory(me)
+    inv_ids = {i.get("itemID") for i in inv}
+    if nxt and inv_full:
+        frees = lambda iid: bool(item_tree(iid) & inv_ids)
+        if not frees(nxt.get("id")):
+            seller = sell_candidate(inv, item_tree(nxt.get("id")) | {nxt.get("id")})
+            if seller:
+                nxt["sell"] = {"name": seller["name"], "id": seller["id"], "price": seller["price"]}
+                nxt["parts"] = []
+            else:
+                alt = next((p for p in path if not p["owned"] and frees(p["id"])), None)
+                nxt = dict(alt, missing=max(0, alt["price"] - gold), parts=[]) if alt else None
+        if nxt:
+            nxt["parts"] = [p for p in nxt["parts"] if frees(p["id"])]
+
     # ---- Tips
-    if gold >= 75 and "Control Ward" in ITEMS and not has("Control Ward"):
+    if gold >= 75 and "Control Ward" in ITEMS and not has("Control Ward") and not inv_full:
         tips.append(T("tip.ward", item=ITEMS["Control Ward"]["name"]))
     if tc:
         s = tp.get("scores", {})
@@ -759,7 +822,7 @@ def advise(g):
 
     return {"status": "ok", "champ": champ_name(mine) if mine else me.get("championName"), "gold": gold,
             "role": role, "role_label": T("role." + role), "type_label": T("type." + bt), "time": int(gtime),
-            "next": nxt, "path": path, "tips": tips, "adc": adc_info,
+            "next": nxt, "inv_full": inv_full, "path": path, "tips": tips, "adc": adc_info,
             "threat": {"champ": tn, "kda": f"{tp['scores'].get('kills',0)}/{tp['scores'].get('deaths',0)}/{tp['scores'].get('assists',0)}",
                        "gold": tb["gold"]} if tp else None,
             "dead": bool(me.get("isDead")),
@@ -881,8 +944,10 @@ document.getElementById('sub').innerHTML=`${esc(s.champ)} · ${esc(s.role_label)
 const n=s.next;let h='';
 if(n){h+=`<div class="big"><div class="lab">${esc(f('page.buy_now'))}</div><div class="name">${ico(n.id,'ic')}${esc(n.name)}</div>
 <div>${n.missing?esc(f('ui.price_missing',{price:n.price,missing:n.missing})):`<span class="ok">${esc(f('ui.can_buy',{price:n.price}))}</span>`}</div>
+${n.act&&n.act.length?`<div class="e" style="margin-top:6px;color:var(--gold)">${esc(f('ui.active',{name:n.act[0],txt:n.act[1]}))}</div>`:''}
+${n.sell?`<div class="e" style="margin-top:6px;color:var(--red)">${esc(f('ui.sell',{item:n.sell.name}))}</div>`:''}
 ${n.missing&&n.parts.length?`<div class="e" style="margin-top:6px">${esc(f(n.parts[0].fx?'ui.parts_fx':'ui.parts',{item:n.parts[0].name,price:n.parts[0].price,fx:n.parts[0].fx||''}))}</div>`:''}
-<div class="pq">💡 ${esc(n.why)}</div></div>`}else h+=`<div class="big"><div class="name">${esc(f('ui.build_done'))}</div></div>`;
+<div class="pq">💡 ${esc(n.why)}</div></div>`}else h+=`<div class="big"><div class="name">${esc(f(s.inv_full?'ui.inv_full_done':'ui.build_done'))}</div></div>`;
 const ad=s.adc;
 if(ad)h+=`<div class="card" style="margin-bottom:18px;border-color:var(--gold)"><h2>${esc(f('page.your_adc',{champ:ad.champ}))}</h2><div>${esc(ad.kda)} · <span class="gold">${ad.gold} ${esc(f('ui.gold'))}</span> · ${esc(ad.style_label)}${ad.fed?` · <b style="color:var(--teal)">${esc(f('page.ahead'))}</b>`:''}${ad.weak?` · <b style="color:var(--red)">${esc(f('page.behind'))}</b>`:''}</div><div class="e">${ad.items.map(esc).join(' · ')||'-'}</div></div>`;
 h+=`<h2>${esc(f('page.path'))}</h2><div class="grid">${s.path.map(i=>`<div class="s ${i.kind==='sit'?'sit':''} ${i.owned?'own':''}">${i.owned?`<div class="ok">✓ ${esc(f('page.owned'))}</div>`:''}${ico(i.id,'ics')}<div class="n">${esc(i.name)}</div><div class="e gold">${i.price} ${esc(f('ui.gold'))}</div><div class="y">${esc(i.why)}</div></div>`).join('')}</div>`;
@@ -1213,8 +1278,9 @@ def overlay():
     parts = L(parts_row, fg=MUTE, font=(F, 8), wraplength=wl - int(34 * SC))
     parts.pack(side="left", fill="x", expand=True)
     holder = {parts: parts_row}
+    act = L(full, fg=GOLD, font=(F, 8), wraplength=wl)
     after = L(full, fg=MUTE, font=(F, 8), wraplength=wl)
-    lower = (why, parts, after)
+    lower = (why, act, parts, after)
     warn = L(box, fg=RED, font=(F, 9, "bold"), padx=int(4 * SC), pady=0)     # the only line always visible
 
     photos, pending = {}, set()
@@ -1444,7 +1510,7 @@ def overlay():
             else:
                 head.config(text=head_txt(T("ui.buy_header", gold=s["gold"]) + ("   ·   DEMO" if s.get("demo") else "")))
                 if not n:
-                    set_icon(""); fx.config(text=""); name.config(text=T("ui.build_done")); money.config(text="")
+                    set_icon(""); fx.config(text=""); name.config(text=T("ui.inv_full_done" if s.get("inv_full") else "ui.build_done")); money.config(text="")
                 else:
                     set_icon(icon_for(n.get("id")))
                     name.config(text=n["name"])
@@ -1453,8 +1519,11 @@ def overlay():
                         money.config(text=T("ui.price_missing", price=n["price"], missing=n["missing"]), fg=GOLD)
                     else:
                         money.config(text="✓ " + T("ui.can_buy", price=n["price"]), fg=TEAL)
+                parts.config(fg=RED if n and n.get("sell") else MUTE)
                 set_lower([
                     (why, ("💡 " + n["why"]) if n else "", (0, 4)),
+                    (act, T("ui.active", name=n["act"][0], txt=n["act"][1]) if n and n.get("act") else "", (0, 4)),
+                    (set_pico(n["sell"]["id"]) or parts, T("ui.sell", item=n["sell"]["name"]), (0, 2)) if n and n.get("sell") else
                     (set_pico(n["parts"][0].get("id") if n and n["missing"] and n["parts"] else None) or parts, T("ui.parts_fx" if n["parts"][0].get("fx") else "ui.parts", item=n["parts"][0]["name"], price=n["parts"][0]["price"], fx=n["parts"][0].get("fx", "")) if n and n["missing"] and n["parts"] else "", (0, 2)),
                 ])
             full.pack(fill="x", before=warn if warn.winfo_manager() else None)
