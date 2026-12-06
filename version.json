@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "files": [
     "shop_advisor.py",
     "Start.bat",
@@ -10,7 +10,7 @@
     "lang/en.json"
   ],
   "notes": {
-    "fr": "Affiche les stats de l'objet conseillé et de l'objet à acheter d'abord.",
-    "en": "Shows the stats of the suggested item and of the item to buy first."
+    "fr": "Signale les objets à activer et gère l'inventaire plein.",
+    "en": "Flags items you must activate and handles a full inventory."
   }
 }
