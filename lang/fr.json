@@ -191,6 +191,9 @@
   "tip.adc_fed": "{champ} est en avance ({kda}) : c'est ton ADC qui peut gagner la partie, protège-le en priorité.",
   "tip.role_guess": "Le jeu n'indique pas ton rôle : j'ai supposé {role}. Tu peux le choisir dans config.json.",
   "ui.parts_fx": "Pas assez d'or ? Achète d'abord {item} ({price} po) : {fx}",
+  "ui.active": "⚡ Objet à activer : appuie sur la touche de sa case (1, 2, 3, 5, 6 ou 7). {name} : {txt}",
+  "ui.sell": "Inventaire plein ! Vends d'abord {item} pour libérer une case : dans la boutique, clique dessus puis sur « Vendre ».",
+  "ui.inv_full_done": "Inventaire plein : build complet",
   "stat_short": [
     [
       "de régénération de base du mana",

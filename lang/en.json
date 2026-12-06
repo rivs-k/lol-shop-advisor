@@ -191,6 +191,9 @@
   "tip.adc_fed": "{champ} is ahead ({kda}): your ADC can win the game, protect them first.",
   "tip.role_guess": "The game doesn't say your role: I assumed {role}. You can set it in config.json.",
   "ui.parts_fx": "Not enough gold? Buy {item} first ({price} g): {fx}",
+  "ui.active": "⚡ Item to activate: press the key of its slot (1, 2, 3, 5, 6 or 7). {name}: {txt}",
+  "ui.sell": "Inventory full! Sell {item} first to free a slot: in the shop, click it, then click \"Sell\".",
+  "ui.inv_full_done": "Inventory full: build complete",
   "stat_short": [
     [
       "Base Mana Regen",
