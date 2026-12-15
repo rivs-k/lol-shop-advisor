@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "files": [
     "shop_advisor.py",
     "Start.bat",
@@ -10,7 +10,7 @@
     "lang/en.json"
   ],
   "notes": {
-    "fr": "Signale les objets à activer et gère l'inventaire plein.",
-    "en": "Flags items you must activate and handles a full inventory."
+    "fr": "Le cadre apparaît dès la première ouverture de la boutique, même dans une nouvelle partie.",
+    "en": "The panel shows up the first time you open the shop, even in a new game."
   }
 }
