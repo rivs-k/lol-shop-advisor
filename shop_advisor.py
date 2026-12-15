@@ -334,7 +334,7 @@ BUILDS = {
             "late": [["Void Staff"], ["Morellonomicon"]]},
 }
 # ---------- Online updates from the GitHub repository ----------
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 REPO_RAW = "https://raw.githubusercontent.com/rivs-k/lol-shop-advisor/main/"
 UPDATABLE = {"shop_advisor.py", "Start.bat", "README.md", "shop_default.json", "builds.json"}
 
@@ -996,7 +996,10 @@ class H(BaseHTTPRequestHandler):
 OVERLAY_W = 320           # width of the full panel
 ALPHA = float(CONFIG.get("transparency", 0.8))   # 1 = opaque, 0.5 = very transparent
 OFF_X, OFF_Y = CONFIG.get("position_offset", [14, 70])   # offset from the top-right corner
-SHOP_THRESHOLD = 0.7      # minimum similarity with the saved shop (0 to 1)
+SHOP_THRESHOLD = 0.7      # similarity with a saved shop picture (0 to 1) that always means "shop open"
+SHOP_JUMP = 0.3           # start of a game, before your first purchase (shop contents change between games):
+SHOP_MIN = 0.5            # this much above the usual level with the shop closed, and never below SHOP_MIN
+SHOP_EARLY = 150          # seconds of game time where that rule applies (you are at the fountain)
 CAPTURE_ZONE = (0.08, 0.12, 0.72, 0.88)   # part of the game screen compared: left, top, right, bottom
 UI = {"shop": False, "flash": "", "flash_until": 0.0, "sim": 0.0, "recall_until": 0.0, "purchase_at": 0.0}
 RECALL_KEY = str(CONFIG.get("recall_key", "B"))[:1] or "B"   # recall key in your game
@@ -1100,7 +1103,7 @@ class ShopLearner:
         self.frames = deque(maxlen=64)              # ~16 s of mini images (t, bytes)
 
     def refs(self):
-        return self.learned or self.defaults
+        return self.learned + self.defaults
 
     def add_frame(self, t, img):
         if img:
@@ -1112,11 +1115,15 @@ class ShopLearner:
         if not cands:
             return None
         c = cands[len(cands) // 2]
-        if self.learned and max(similarity(c, x) for x in self.learned) >= SHOP_THRESHOLD:
+        best = max((similarity(c, x) for x in self.refs()), default=0.0)
+        if best >= SHOP_THRESHOLD:
             return "known"
         before = [img for ft, img in self.frames if t - 15 <= ft <= t - 1.5]
         if not any(similarity(c, x) < 0.5 for x in before):
             return "unsure"                         # nothing opened over the game: don't learn this one
+        if best >= 0.45:                            # same shop, other contents (new game): learn it at once
+            self.learned = (self.learned + [c])[-4:]
+            return "learned"
         for p in self.pending:
             if similarity(c, p) >= SHOP_THRESHOLD:
                 self.learned = (self.learned + [p, c])[-4:]
@@ -1362,7 +1369,8 @@ def overlay():
 
     grab = make_grabber()
     learner = ShopLearner(load_sigs(), load_default_sigs())
-    det = {"votes": 0, "combo": False, "purchase_seen": 0.0}
+    from collections import deque
+    det = {"votes": 0, "combo": False, "purchase_seen": 0.0, "closed": deque(maxlen=360), "gt": -1, "fresh": True}
 
     def key_down(vk):
         return bool(win["u"].GetAsyncKeyState(vk) & 0x8000)
@@ -1445,6 +1453,8 @@ def overlay():
                         det["purchase_seen"] = UI["purchase_at"]
                         res = learner.on_purchase(UI["purchase_at"])
                         journal(f"purchase -> {res}")
+                        if res in ("learned", "known"):
+                            det["fresh"] = False            # this game's shop is known now
                         if res == "learned":
                             save_sigs(learner.learned)
                             if not learner.defaults or not det.get("told"):
@@ -1455,13 +1465,22 @@ def overlay():
                     sim = max(similarity(img, x) for x in refs) if (img and refs) else 0.0
                     UI["sim"] = sim
                     if refs:
-                        want = sim >= SHOP_THRESHOLD
+                        if not UI["shop"]:
+                            det["closed"].append(sim)       # usual level with the shop closed (last ~90 s)
+                        lows = sorted(det["closed"])
+                        base = lows[len(lows) // 4] if len(lows) >= 20 else 0.25
+                        gt = STATE.get("time", -1) if STATE.get("status") == "ok" else -1
+                        if gt < 0 or gt < det["gt"] - 5:
+                            det["fresh"] = True             # no game, or a new game started
+                        det["gt"] = gt
+                        early = det["fresh"] and 0 <= gt < SHOP_EARLY
+                        want = sim >= SHOP_THRESHOLD or (early and sim >= SHOP_MIN and sim - base >= SHOP_JUMP)
                         det["votes"] = det["votes"] + 1 if want != UI["shop"] else 0
                         if det["votes"] >= 2:
                             UI["shop"], det["votes"] = want, 0
                     det["n"] = det.get("n", 0) + 1
                     if det["n"] % 4 == 0:      # once per second
-                        journal(f"similarity {sim:.2f}  shop={'YES' if UI['shop'] else 'no'}  learned={len(learner.learned)}")
+                        journal(f"similarity {sim:.2f}  base {base if refs else 0:.2f}  shop={'YES' if UI['shop'] else 'no'}  learned={len(learner.learned)}")
                     if img and det["n"] % 8 == 0:
                         write_png(os.path.join(DIAG_DIR, "capture_actuelle.png"), img)
                 else:
