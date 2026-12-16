@@ -194,6 +194,11 @@
   "ui.active": "⚡ Objet à activer : appuie sur la touche de sa case (1, 2, 3, 5, 6 ou 7). {name} : {txt}",
   "ui.sell": "Inventaire plein ! Vends d'abord {item} pour libérer une case : dans la boutique, clique dessus puis sur « Vendre ».",
   "ui.inv_full_done": "Inventaire plein : build complet",
+  "why.mana": "Tu tombes souvent à court de mana ({n} fois dans cette partie) : cet objet t'en donne, pour lancer tes sorts plus souvent.",
+  "why.dying_ad": "Tu es mort {n} fois et l'équipe d'en face tape surtout en physique : cet objet t'aide à survivre.",
+  "why.dying_ap": "Tu es mort {n} fois et l'équipe d'en face tape surtout en magique : cet objet t'aide à survivre.",
+  "tip.mana": "Tu manques souvent de mana : garde tes sorts pour les combats et les échanges, pas pour les sbires.",
+  "tip.dying": "Tu meurs souvent : joue un peu plus en retrait, reste près de tes alliés et regarde la mini-carte.",
   "stat_short": [
     [
       "de régénération de base du mana",

@@ -194,6 +194,11 @@
   "ui.active": "⚡ Item to activate: press the key of its slot (1, 2, 3, 5, 6 or 7). {name}: {txt}",
   "ui.sell": "Inventory full! Sell {item} first to free a slot: in the shop, click it, then click \"Sell\".",
   "ui.inv_full_done": "Inventory full: build complete",
+  "why.mana": "You often run out of mana ({n} times this game): this item gives you mana, so you can cast more often.",
+  "why.dying_ad": "You died {n} times and the enemy team deals mostly physical damage: this item helps you survive.",
+  "why.dying_ap": "You died {n} times and the enemy team deals mostly magic damage: this item helps you survive.",
+  "tip.mana": "You often run out of mana: save your spells for fights and trades, not for minions.",
+  "tip.dying": "You die often: play a bit further back, stay near your allies and watch the minimap.",
   "stat_short": [
     [
       "Base Mana Regen",
