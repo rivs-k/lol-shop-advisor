@@ -1,46 +1,53 @@
-# LoL Shop Advisor
+<h1 align="center">LoL Shop Advisor</h1>
 
-<p align="center"><img src="preview.svg" alt="Le cadre par-dessus le jeu / The panel over the game" width="748"></p>
+<p align="center">
+  <b>Ton coach de boutique pour League of Legends : il te dit quoi acheter, et pourquoi.</b><br>
+  <i>Your League of Legends shop coach: what to buy, and why.</i>
+</p>
 
-🇫🇷 Un petit programme qui regarde ta partie League of Legends et te dit **quoi acheter, et pourquoi**, directement par-dessus le jeu. Pour tous les champions et tous les rôles.
+<p align="center">
+  <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Frivs-k%2Flol-shop-advisor%2Fmain%2Fversion.json&query=%24.version&label=version&color=c8aa6e" alt="version">
+  <img src="https://img.shields.io/badge/Windows-0ac8b9" alt="Windows">
+  <img src="https://img.shields.io/badge/FR%20%7C%20EN-785a28" alt="FR | EN">
+  <img src="https://img.shields.io/badge/gratuit%20%2F%20free-1e2328" alt="free">
+</p>
 
-🇬🇧 A small program that watches your League of Legends game and tells you **what to buy, and why**, right over the game. For every champion and role.
+<p align="center">
+  <a href="https://github.com/rivs-k/lol-shop-advisor/archive/refs/heads/main.zip">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20T%C3%A9l%C3%A9charger%20%2F%20Download-c8aa6e?style=for-the-badge" alt="Télécharger / Download" height="42">
+  </a>
+</p>
 
-| 🇫🇷 Le cadre te montre | 🇬🇧 The panel shows |
-|---|---|
-| l'objet à acheter, ses stats et pourquoi | the item to buy, its stats and why |
-| quoi acheter d'abord s'il te manque de l'or | what to buy first if you're short on gold |
-| s'il faut l'activer, et avec quelle touche | whether you must activate it, and which key |
-| quoi vendre si ton inventaire est plein | what to sell if your inventory is full |
-| un objet à mana si tu en manques souvent, un objet défensif si tu meurs souvent | a mana item if you often run out, a defensive item if you die often |
-| l'ennemi le plus dangereux | the most dangerous enemy |
+<p align="center"><img src="preview.svg" alt="Le cadre par-dessus le jeu / The panel over the game" width="860"></p>
 
-## ⬇️ [Télécharger / Download](https://github.com/rivs-k/lol-shop-advisor/archive/refs/heads/main.zip)
+<p align="center">Le cadre apparaît <b>quand tu ouvres la boutique</b> ou que tu rappelles, puis disparaît.<br>
+<i>The panel shows up when you open the shop or recall, then goes away.</i></p>
 
-## 🇫🇷 Utilisation
+## ✨ Ce qu'il fait / What it does
 
-1. Télécharge, puis clic droit sur le fichier → **Extraire tout**.
-2. Double-clique sur **Start.bat**. S'il manque Python, il propose de l'installer.
-3. Dans LoL : Paramètres → Vidéo → Mode fenêtre : **Sans bordure**.
+<p align="center"><img src="features.svg" alt="Fonctionnalités / Features" width="860"></p>
 
-C'est tout : le cadre apparaît quand tu ouvres la boutique ou que tu rappelles.
+## 🚀 Installer / Install
 
-## 🇬🇧 How to use
+<p align="center"><img src="steps.svg" alt="1. Télécharge  2. Start.bat  3. Joue" width="860"></p>
 
-1. Download, then right-click the file → **Extract All**.
-2. Double-click **Start.bat**. If Python is missing, it offers to install it.
-3. In League: Settings → Video → Window mode: **Borderless**.
-
-That's it: the panel shows up when you open the shop or recall.
+> 🛡️ **Windows affiche un avertissement ?** Clique sur « Informations complémentaires » puis « Exécuter quand même ».<br>
+> <i>Windows warning? Click "More info", then "Run anyway".</i>
 
 <details>
-<summary>Plus d'infos / More info</summary>
+<summary><b>❓ Questions / FAQ</b></summary>
 
-- **Avertissement Windows / Windows warning** : « Informations complémentaires » → « Exécuter quand même » / "More info" → "Run anyway".
-- **Mises à jour / Updates** : automatiques / automatic.
-- **Le cadre ne s'affiche pas boutique ouverte ? / Panel not showing with the shop open?** : il apprend ta boutique tout seul à ton premier achat. Sinon, boutique ouverte, appuie une fois sur **Ctrl+Alt+S** / It learns your shop by itself at your first purchase. Otherwise, with the shop open, press **Ctrl+Alt+S** once.
-- **Réglages / Settings** : `config.json` (langue, rôle, transparence… / language, role, transparency…).
-- **Langues / Languages** : FR, EN. Pour en ajouter une, copie `lang/en.json` et traduis / To add one, copy `lang/en.json` and translate.
-- **Sûr / Safe** : lit seulement les données officielles du jeu, ne modifie rien / only reads the game's official data, changes nothing. Non affilié à Riot Games / Not affiliated with Riot Games.
+- **Mises à jour ?** Automatiques : le programme et les builds se mettent à jour tout seuls.<br>
+  <i>Updates? Automatic.</i>
+- **Le cadre ne s'affiche pas boutique ouverte ?** Il apprend ta boutique tout seul à ton premier achat. Sinon, boutique ouverte, appuie une fois sur **Ctrl+Alt+S**.<br>
+  <i>Panel not showing? It learns your shop at your first purchase. Otherwise press Ctrl+Alt+S once with the shop open.</i>
+- **Réglages ?** Dans `config.json` : langue, rôle, transparence, position.<br>
+  <i>Settings? In `config.json`.</i>
+- **Autre langue ?** Copie `lang/en.json`, traduis-le, c'est tout.<br>
+  <i>Another language? Copy `lang/en.json` and translate it.</i>
+- **C'est sûr ?** Oui : il lit seulement les données officielles que le jeu met à disposition, ne touche à rien et n'automatise rien.<br>
+  <i>Safe? It only reads the game's official data and changes nothing.</i>
 
 </details>
+
+<p align="center"><sub>Non affilié à Riot Games. League of Legends est une marque de Riot Games, Inc.<br>Not affiliated with Riot Games.</sub></p>
