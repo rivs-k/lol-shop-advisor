@@ -340,7 +340,7 @@ BUILDS = {
             "late": [["Void Staff"], ["Morellonomicon"]]},
 }
 # ---------- Online updates from the GitHub repository ----------
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 REPO_RAW = "https://raw.githubusercontent.com/rivs-k/lol-shop-advisor/main/"
 UPDATABLE = {"shop_advisor.py", "Start.bat", "README.md", "shop_default.json", "builds.json"}
 
@@ -553,6 +553,28 @@ def item_view(name, why="", owned=False, kind="core"):
             "id": it["id"], "fx": it.get("fx", ""), "act": it.get("act", []), "key": name}
 
 
+def recipe(iid, pool):
+    """What an item really costs you: its price minus the pieces you already own (like the game does).
+    pool: how many of each item you own; the pieces used are taken out of it.
+    Returns (gold to pay, [(piece id, gold to pay for it, its own pieces), ...] for each piece still to buy)."""
+    d = BYID.get(iid)
+    if not d:
+        return 0, []
+    total, pieces = d["price"], []
+    for c in d["frm"]:
+        dc = BYID.get(c)
+        if not dc:
+            continue
+        if pool.get(c, 0) > 0:
+            pool[c] -= 1
+            total -= dc["price"]
+            continue
+        sub_cost, sub_pieces = recipe(c, pool)
+        total -= dc["price"] - sub_cost
+        pieces.append((c, sub_cost, sub_pieces))
+    return max(0, total), pieces
+
+
 MANA_ITEMS = {"mg": ["Luden's Echo", "Malignance", "Blackfire Torch", "Archangel's Staff", "Rod of Ages"],
               "en": ["Moonstone Renewer", "Echoes of Helia", "Staff of Flowing Water", "Redemption", "Dawncore"],
               "tk": ["Winter's Approach", "Frozen Heart"],
@@ -564,6 +586,7 @@ SURVIVE = {"mg": (["Zhonya's Hourglass"], ["Banshee's Veil"]),
            "tk": (["Randuin's Omen", "Thornmail"], ["Force of Nature", "Kaenic Rookern"])}
 SURVIVE.update(ap=SURVIVE["mg"], ah=SURVIVE["mg"], en=SURVIVE["mg"], aa=SURVIVE["mk"])
 SELF = {"t": -1.0, "low": False, "dry": 0}
+STEALTHY = {norm(x) for x in ("Evelynn", "Akali", "Twitch", "Shaco", "Kha'Zix", "Rengar", "Pyke", "Teemo", "Wukong", "Vayne", "Talon")}
 
 
 def track_self(ap_, me, gtime):
@@ -610,6 +633,10 @@ def advise(g):
 
     track_self(ap_, me, gtime)
     owned_ids = {i.get("itemID") for i in me.get("items", [])} - {None, 0}
+    owned_count = {}
+    for i in me.get("items", []):
+        if i.get("itemID"):
+            owned_count[i["itemID"]] = owned_count.get(i["itemID"], 0) + 1
     owned_names = {norm(i.get("displayName")) for i in me.get("items", [])}
 
     def has(name):
@@ -802,7 +829,10 @@ def advise(g):
             continue
         seen.add(n)
         owned = has(n) or (n == boots[0] and any(has(b) for b in BOOT_NAMES if b != "Boots"))
-        path.append(item_view(n, why, owned, kind))
+        v = item_view(n, why, owned, kind)
+        if not owned:
+            v["price"] = recipe(v["id"], dict(owned_count))[0]
+        path.append(v)
     path = path[:7]
 
     # ---- Next purchase
@@ -821,28 +851,29 @@ def advise(g):
         if first:
             key = {"World Atlas": "why.start_atlas", "Doran's Blade": "why.start_doran", "Doran's Ring": "why.start_doran",
                    "Doran's Shield": "why.start_doran_shield"}.get(first, "why.start_pet" if role == "jungle" else "why.start_doran")
-            nxt = dict(item_view(first, T(key)), missing=max(0, ITEMS[first]["price"] - gold), parts=[])
+            nxt = dict(item_view(first, T(key)), missing=max(0, ITEMS[first]["price"] - gold), parts=[], full=ITEMS[first]["price"])
     if not nxt:
         target = next((p for p in path if not p["owned"]), None)
         if target:
             it = ITEMS[target["key"]]
-            missing = max(0, it["price"] - gold)
+            cost, pieces = recipe(it["id"], dict(owned_count))
+            missing = max(0, cost - gold)
             parts = []
             if missing:
-                def affordable(ids, depth=0):
+                def affordable(pcs, depth=0):
                     out = []
-                    for c in ids:
-                        d = BYID.get(c)
-                        if not d or c in owned_ids:
-                            continue
-                        if d["price"] <= gold:
-                            out.append(d)
+                    for c, c_cost, c_pieces in pcs:
+                        if c_cost <= gold:
+                            out.append((c_cost, BYID[c]))
                         elif depth < 1:
-                            out += affordable(d["frm"], depth + 1)
+                            out += affordable(c_pieces, depth + 1)
                     return out
-                parts = [{"name": d["name"], "price": d["price"], "id": d["id"], "fx": d.get("fx", "")}
-                         for d in sorted(affordable(it["frm"]), key=lambda d: -d["price"])[:3]]
-            nxt = dict(target, missing=missing, parts=parts)
+                uniq = {}
+                for c_cost, d in sorted(affordable(pieces), key=lambda x: -x[0]):
+                    uniq.setdefault(d["id"], (c_cost, d))
+                parts = [{"name": d["name"], "price": c_cost, "id": d["id"], "fx": d.get("fx", "")}
+                         for c_cost, d in list(uniq.values())[:3]]
+            nxt = dict(target, price=cost, full=it["price"], missing=missing, parts=parts)
 
 
     # ---- Full inventory: a new item needs a free slot (unless it is built from something you own)
@@ -857,11 +888,18 @@ def advise(g):
                 nxt["parts"] = []
             else:
                 alt = next((p for p in path if not p["owned"] and frees(p["id"])), None)
-                nxt = dict(alt, missing=max(0, alt["price"] - gold), parts=[]) if alt else None
+                nxt = dict(alt, full=ITEMS[alt["key"]]["price"], missing=max(0, alt["price"] - gold), parts=[]) if alt else None
         if nxt:
             nxt["parts"] = [p for p in nxt["parts"] if frees(p["id"])]
 
     # ---- Tips
+    sneaky = [champ_name(c) for c in (champ_of(p) for p in enemies) if c and norm(c["n"]) in STEALTHY]
+    if sneaky:
+        tips.append(TN("tip.stealth", sneaky, item=ITEMS["Oracle Lens"]["name"] if "Oracle Lens" in ITEMS else "Oracle Lens"))
+    if not nxt and gold >= 500 and gtime > 20 * 60:
+        elx = pick({"tk": "Elixir of Iron", "mk": "Elixir of Wrath", "aa": "Elixir of Wrath", "br": "Elixir of Wrath"}.get(cls, "Elixir of Sorcery"))
+        if elx:
+            tips.insert(0, T("tip.elixir", item=ITEMS[elx]["name"]))
     if SELF["dry"] >= 3:
         tips.append(T("tip.mana"))
     if dying:
@@ -1011,7 +1049,7 @@ if(s.status!=='ok'){a.innerHTML=`<p class="wait">${esc(s.msg)}</p>`;return}
 document.getElementById('sub').innerHTML=`${esc(s.champ)} · ${esc(s.role_label)} · ${esc(s.type_label)} · ${Math.floor(s.time/60)} min · <span class="gold">${s.gold} ${esc(f('ui.gold'))}</span>${s.demo?'<span class="tag">DEMO</span>':''}${s.version?' · patch '+esc(s.version):''}`;
 const n=s.next;let h='';
 if(n){h+=`<div class="big"><div class="lab">${esc(f('page.buy_now'))}</div><div class="name">${ico(n.id,'ic')}${esc(n.name)}</div>
-<div>${n.missing?esc(f('ui.price_missing',{price:n.price,missing:n.missing})):`<span class="ok">${esc(f('ui.can_buy',{price:n.price}))}</span>`}</div>
+<div>${n.missing?esc(f(n.full>n.price?'ui.price_missing_parts':'ui.price_missing',{price:n.price,full:n.full,missing:n.missing})):`<span class="ok">${esc(f('ui.can_buy',{price:n.price}))}</span>`}</div>
 ${n.act&&n.act.length?`<div class="e" style="margin-top:6px;color:var(--gold)">${esc(f('ui.active',{name:n.act[0],txt:n.act[1]}))}</div>`:''}
 ${n.sell?`<div class="e" style="margin-top:6px;color:var(--red)">${ico(n.sell.id,'ics')}${esc(f('ui.sell',{item:n.sell.name}))}</div>`:''}
 ${n.missing&&n.parts.length?`<div class="e" style="margin-top:6px">${ico(n.parts[0].id,'ics')}${esc(f(n.parts[0].fx?'ui.parts_fx':'ui.parts',{item:n.parts[0].name,price:n.parts[0].price,fx:n.parts[0].fx||''}))}</div>`:''}
@@ -1606,7 +1644,8 @@ def overlay():
                     name.config(text=n["name"])
                     fx.config(text=n.get("fx", ""))
                     if n["missing"]:
-                        money.config(text=T("ui.price_missing", price=n["price"], missing=n["missing"]), fg=GOLD)
+                        money.config(text=T("ui.price_missing_parts" if n.get("full", 0) > n["price"] else "ui.price_missing",
+                                             price=n["price"], full=n.get("full", 0), missing=n["missing"]), fg=GOLD)
                     else:
                         money.config(text="✓ " + T("ui.can_buy", price=n["price"]), fg=TEAL)
                 parts.config(fg=RED if n and n.get("sell") else MUTE)
