@@ -12,6 +12,7 @@
 | quoi acheter d'abord s'il te manque de l'or | what to buy first if you're short on gold |
 | s'il faut l'activer, et avec quelle touche | whether you must activate it, and which key |
 | quoi vendre si ton inventaire est plein | what to sell if your inventory is full |
+| un objet à mana si tu en manques souvent, un objet défensif si tu meurs souvent | a mana item if you often run out, a defensive item if you die often |
 | l'ennemi le plus dangereux | the most dangerous enemy |
 
 ## ⬇️ [Télécharger / Download](https://github.com/rivs-k/lol-shop-advisor/archive/refs/heads/main.zip)

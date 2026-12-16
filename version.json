@@ -1,5 +1,5 @@
 {
-  "version": "1.2.1",
+  "version": "1.3.0",
   "files": [
     "shop_advisor.py",
     "Start.bat",
@@ -10,7 +10,7 @@
     "lang/en.json"
   ],
   "notes": {
-    "fr": "Le cadre apparaît dès la première ouverture de la boutique, même dans une nouvelle partie.",
-    "en": "The panel shows up the first time you open the shop, even in a new game."
+    "fr": "S'adapte à ta façon de jouer : objet à mana si tu en manques souvent, objet défensif si tu meurs souvent. Icônes plus fiables.",
+    "en": "Adapts to how you play: a mana item if you often run out, a defensive item if you die often. More reliable icons."
   }
 }
