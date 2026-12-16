@@ -128,6 +128,7 @@ def champ_name(c):
 
 # ---------- Items (English names below; names in your language and prices come from Data Dragon) ----------
 ITEMS, BYID, ICONS = {}, {}, {}
+ICON_FAIL = {}            # item id -> time of the last failed download (retried after 20 s)
 ITEM_SOURCE = {"version": None}
 SUPPORT_QUEST_IDS = {3865, 3866, 3867, 3869, 3870, 3871, 3876, 3877}
 ANTIHEAL = {"Morellonomicon", "Mortal Reminder", "Chempunk Chainsword", "Thornmail",
@@ -260,6 +261,8 @@ def icon_bytes(item_id):
         return None
     if item_id in ICONS:
         return ICONS[item_id]
+    if time.time() - ICON_FAIL.get(item_id, 0) < 20:
+        return None
     data = None
     path = os.path.join(CACHE_DIR, f"icon_{item_id}.png")
     try:
@@ -277,7 +280,10 @@ def icon_bytes(item_id):
                 break
             except Exception:
                 pass
-    ICONS[item_id] = data
+    if data:
+        ICONS[item_id] = data
+    else:
+        ICON_FAIL[item_id] = time.time()
     return data
 
 
@@ -334,7 +340,7 @@ BUILDS = {
             "late": [["Void Staff"], ["Morellonomicon"]]},
 }
 # ---------- Online updates from the GitHub repository ----------
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 REPO_RAW = "https://raw.githubusercontent.com/rivs-k/lol-shop-advisor/main/"
 UPDATABLE = {"shop_advisor.py", "Start.bat", "README.md", "shop_default.json", "builds.json"}
 
@@ -547,6 +553,40 @@ def item_view(name, why="", owned=False, kind="core"):
             "id": it["id"], "fx": it.get("fx", ""), "act": it.get("act", []), "key": name}
 
 
+MANA_ITEMS = {"mg": ["Luden's Echo", "Malignance", "Blackfire Torch", "Archangel's Staff", "Rod of Ages"],
+              "en": ["Moonstone Renewer", "Echoes of Helia", "Staff of Flowing Water", "Redemption", "Dawncore"],
+              "tk": ["Winter's Approach", "Frozen Heart"],
+              "mk": ["Essence Reaver", "Manamune"]}
+MANA_ITEMS.update(ap=MANA_ITEMS["mg"], ah=MANA_ITEMS["mg"], aa=MANA_ITEMS["mk"], br=["Manamune", "Essence Reaver"])
+SURVIVE = {"mg": (["Zhonya's Hourglass"], ["Banshee's Veil"]),
+           "mk": (["Guardian Angel"], ["Maw of Malmortius", "Guardian Angel"]),
+           "br": (["Death's Dance", "Sterak's Gage"], ["Maw of Malmortius", "Spirit Visage"]),
+           "tk": (["Randuin's Omen", "Thornmail"], ["Force of Nature", "Kaenic Rookern"])}
+SURVIVE.update(ap=SURVIVE["mg"], ah=SURVIVE["mg"], en=SURVIVE["mg"], aa=SURVIVE["mk"])
+SELF = {"t": -1.0, "low": False, "dry": 0}
+
+
+def track_self(ap_, me, gtime):
+    """Watches how YOUR game goes: how many times your mana runs out."""
+    if gtime < SELF["t"] - 5:
+        SELF.update(low=False, dry=0)                   # new game
+    SELF["t"] = gtime
+    st = ap_.get("championStats", {}) or {}
+    if me.get("isDead") or str(st.get("resourceType", "")).upper() != "MANA" or (st.get("resourceMax") or 0) < 50:
+        return
+    r = (st.get("resourceValue") or 0) / st["resourceMax"]
+    if not SELF["low"] and r < 0.12:
+        SELF["low"] = True
+        SELF["dry"] += 1                                # out of mana once more
+    elif SELF["low"] and r > 0.5:
+        SELF["low"] = False
+
+
+def gives_mana(name):
+    d = ITEMS.get(name)
+    return bool(d and d["price"] >= 2000 and {"Mana", "ManaRegen"} & set(d["tags"]))
+
+
 def advise(g):
     ap_ = g.get("activePlayer", {})
     players = g.get("allPlayers", [])
@@ -568,6 +608,7 @@ def advise(g):
     cls = {"tks": "tk", "mgs": "mg"}.get(bt, bt)      # family used for defensive choices
     support = role == "support"
 
+    track_self(ap_, me, gtime)
     owned_ids = {i.get("itemID") for i in me.get("items", [])} - {None, 0}
     owned_names = {norm(i.get("displayName")) for i in me.get("items", [])}
 
@@ -719,6 +760,28 @@ def advise(g):
         if nm:
             sit.append((nm, item_why(nm), 1))
 
+    # ---- How YOU play: always out of mana, or dying a lot -> that comes first
+    my = me.get("scores", {})
+    mana_trouble = SELF["dry"] >= 3 and not any(gives_mana(BYID[i]["en"]) for i in owned_ids if i in BYID)
+    if mana_trouble:
+        plan = [c[0] for c in core] + [x[0] for x in sit]
+        mname = next((n for n in plan if gives_mana(n)), None) or \
+            next((n for n in MANA_ITEMS.get(cls, []) if gives_mana(n)), None)
+        if mname:
+            why = T("why.mana", n=SELF["dry"])
+            k = next((i for i, c in enumerate(core) if c[0] == mname), None)
+            if k is not None:
+                core.insert(0, (mname, why))
+                del core[k + 1]
+            else:
+                add(mname, why, 9)
+    dying = my.get("deaths", 0) >= 4 and my.get("deaths", 0) >= my.get("kills", 0) + 2
+    if dying and cls in SURVIVE:
+        phys = (ep["ad"] if ep["n"] else 0.5) >= 0.5
+        sname = pick(SURVIVE[cls][0 if phys else 1])
+        if sname:
+            add(sname, T("why.dying_ad" if phys else "why.dying_ap", n=my.get("deaths", 0)), 8)
+
     best = {}
     for x in sit:
         if x[0] and (x[0] not in best or x[2] > best[x[0]][2]):
@@ -728,7 +791,8 @@ def advise(g):
     urgent = [x for x in sit if x[2] >= 6 and x[0] not in core_names]
 
     # ---- Buying order: 1st core item, boots, urgent items, rest of the core, situational
-    order = ([(core[0][0], core[0][1], "core")] if core else []) + [(boots[0], boots[1], "core")]
+    order = [(x[0], x[1], "sit") for x in urgent if x[2] >= 9]       # out of mana all the time: first
+    order += ([(core[0][0], core[0][1], "core")] if core else []) + [(boots[0], boots[1], "core")]
     order += [(x[0], x[1], "sit") for x in urgent]
     order += [(c[0], c[1], "core") for c in core[1:]]
     order += [(x[0], x[1], "sit") for x in sit if x not in urgent]
@@ -798,6 +862,10 @@ def advise(g):
             nxt["parts"] = [p for p in nxt["parts"] if frees(p["id"])]
 
     # ---- Tips
+    if SELF["dry"] >= 3:
+        tips.append(T("tip.mana"))
+    if dying:
+        tips.append(T("tip.dying"))
     if gold >= 75 and "Control Ward" in ITEMS and not has("Control Ward") and not inv_full:
         tips.append(T("tip.ward", item=ITEMS["Control Ward"]["name"]))
     if tc:
@@ -945,8 +1013,8 @@ const n=s.next;let h='';
 if(n){h+=`<div class="big"><div class="lab">${esc(f('page.buy_now'))}</div><div class="name">${ico(n.id,'ic')}${esc(n.name)}</div>
 <div>${n.missing?esc(f('ui.price_missing',{price:n.price,missing:n.missing})):`<span class="ok">${esc(f('ui.can_buy',{price:n.price}))}</span>`}</div>
 ${n.act&&n.act.length?`<div class="e" style="margin-top:6px;color:var(--gold)">${esc(f('ui.active',{name:n.act[0],txt:n.act[1]}))}</div>`:''}
-${n.sell?`<div class="e" style="margin-top:6px;color:var(--red)">${esc(f('ui.sell',{item:n.sell.name}))}</div>`:''}
-${n.missing&&n.parts.length?`<div class="e" style="margin-top:6px">${esc(f(n.parts[0].fx?'ui.parts_fx':'ui.parts',{item:n.parts[0].name,price:n.parts[0].price,fx:n.parts[0].fx||''}))}</div>`:''}
+${n.sell?`<div class="e" style="margin-top:6px;color:var(--red)">${ico(n.sell.id,'ics')}${esc(f('ui.sell',{item:n.sell.name}))}</div>`:''}
+${n.missing&&n.parts.length?`<div class="e" style="margin-top:6px">${ico(n.parts[0].id,'ics')}${esc(f(n.parts[0].fx?'ui.parts_fx':'ui.parts',{item:n.parts[0].name,price:n.parts[0].price,fx:n.parts[0].fx||''}))}</div>`:''}
 <div class="pq">💡 ${esc(n.why)}</div></div>`}else h+=`<div class="big"><div class="name">${esc(f(s.inv_full?'ui.inv_full_done':'ui.build_done'))}</div></div>`;
 const ad=s.adc;
 if(ad)h+=`<div class="card" style="margin-bottom:18px;border-color:var(--gold)"><h2>${esc(f('page.your_adc',{champ:ad.champ}))}</h2><div>${esc(ad.kda)} · <span class="gold">${ad.gold} ${esc(f('ui.gold'))}</span> · ${esc(ad.style_label)}${ad.fed?` · <b style="color:var(--teal)">${esc(f('page.ahead'))}</b>`:''}${ad.weak?` · <b style="color:var(--red)">${esc(f('page.behind'))}</b>`:''}</div><div class="e">${ad.items.map(esc).join(' · ')||'-'}</div></div>`;
@@ -1298,9 +1366,9 @@ def overlay():
         key = (item_id, small)
         if key in photos:
             return photos[key]
-        if item_id in ICONS:
+        if ICONS.get(item_id):
             img = ""
-            if ICONS[item_id]:
+            if True:
                 try:
                     base = tk.PhotoImage(data=base64.b64encode(ICONS[item_id]).decode())   # 64 px
                     if small:
@@ -1313,7 +1381,10 @@ def overlay():
             return img
         if item_id not in pending:
             pending.add(item_id)
-            threading.Thread(target=icon_bytes, args=(item_id,), daemon=True).start()
+            def load(i=item_id):
+                icon_bytes(i)
+                pending.discard(i)                  # failed? it is asked again on the next refresh
+            threading.Thread(target=load, daemon=True).start()
         return ""
 
     def set_lower(pairs):
