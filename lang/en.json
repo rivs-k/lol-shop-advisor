@@ -199,6 +199,10 @@
   "why.dying_ap": "You died {n} times and the enemy team deals mostly magic damage: this item helps you survive.",
   "tip.mana": "You often run out of mana: save your spells for fights and trades, not for minions.",
   "tip.dying": "You die often: play a bit further back, stay near your allies and watch the minimap.",
+  "ui.price_missing_parts": "{price} g (instead of {full} thanks to your pieces)  ·  {missing} g to go",
+  "tip.stealth": "{names} can turn invisible: swap your yellow trinket for {item} at the shop, and place Control Wards.",
+  "tip.stealth_1": "{names} can turn invisible: swap your yellow trinket for {item} at the shop, and place Control Wards.",
+  "tip.elixir": "Your build is done and you have gold: buy an {item}, it gives a big bonus for 3 minutes before a fight.",
   "stat_short": [
     [
       "Base Mana Regen",

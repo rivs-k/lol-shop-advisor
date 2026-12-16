@@ -199,6 +199,10 @@
   "why.dying_ap": "Tu es mort {n} fois et l'équipe d'en face tape surtout en magique : cet objet t'aide à survivre.",
   "tip.mana": "Tu manques souvent de mana : garde tes sorts pour les combats et les échanges, pas pour les sbires.",
   "tip.dying": "Tu meurs souvent : joue un peu plus en retrait, reste près de tes alliés et regarde la mini-carte.",
+  "ui.price_missing_parts": "{price} po (au lieu de {full} grâce à tes morceaux)  ·  encore {missing} po",
+  "tip.stealth": "{names} peuvent devenir invisibles : change ta balise jaune pour « {item} » à la boutique, et pose des Balises de contrôle.",
+  "tip.stealth_1": "{names} peut devenir invisible : change ta balise jaune pour « {item} » à la boutique, et pose des Balises de contrôle.",
+  "tip.elixir": "Ton build est fini et tu as de l'or : achète un {item}, il te donne un gros bonus pendant 3 minutes avant un combat.",
   "stat_short": [
     [
       "de régénération de base du mana",
