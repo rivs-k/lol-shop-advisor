@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "files": [
     "shop_advisor.py",
     "Start.bat",
@@ -10,7 +10,7 @@
     "lang/en.json"
   ],
   "notes": {
-    "fr": "Le prix et l'or manquant tiennent compte des morceaux que tu as déjà. Conseils contre les champions invisibles et élixirs en fin de partie.",
-    "en": "Price and missing gold take the pieces you own into account. Tips against invisible champions and elixirs late game."
+    "fr": "Objet à mana proposé plus vite, anti-soins dès qu'un ennemi qui se soigne est dangereux ou face à toi, prix plus simple.",
+    "en": "Mana item suggested sooner, anti-heal as soon as a healing enemy is dangerous or in your lane, simpler price."
   }
 }
