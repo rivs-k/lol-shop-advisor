@@ -85,7 +85,7 @@ def join_names(lst):
 # ---------- Champions ----------
 # damage | type | traits.  type: mk marksman, mg mage, ap AP assassin, ah AP on-hit, aa AD assassin,
 # br fighter, tk tank, en enchanter.  traits: T tank, H heals, C hard CC, B burst, S shields, R auto-attacks
-CHAMPS_RAW = "Aatrox|AD|br|H;Ahri|AP|mg|B;Akali|AP|ap|B;Akshan|AD|mk|B;Alistar|AP|tk|TC;Ambessa|AD|br|H;Amumu|AP|tk|TC;Anivia|AP|mg|C;Annie|AP|mg|BC;Aphelios|AD|mk|R;Ashe|AD|mk|RC;Aurelion Sol|AP|mg|;Aurora|AP|mg|B;Azir|AP|ah|;Bard|AP|en|C;Bel'Veth|AD|br|R;Blitzcrank|AP|tk|C;Brand|AP|mg|;Braum|AD|tk|TC;Briar|AD|br|HB;Caitlyn|AD|mk|R;Camille|AD|br|B;Cassiopeia|AP|mg|C;Cho'Gath|AP|tk|TC;Corki|AP|mk|;Darius|AD|br|C;Diana|AP|ap|B;Dr. Mundo|AD|tk|TH;Draven|AD|mk|R;Ekko|AP|ap|B;Elise|AP|ap|B;Evelynn|AP|ap|B;Ezreal|AD|mk|;Fiddlesticks|AP|mg|CH;Fiora|AD|br|H;Fizz|AP|ap|B;Galio|AP|tk|TC;Gangplank|AD|br|B;Garen|AD|br|T;Gnar|AD|br|TC;Gragas|AP|tk|TC;Graves|AD|mk|B;Gwen|AP|br|H;Hecarim|AD|br|C;Heimerdinger|AP|mg|;Hwei|AP|mg|C;Illaoi|AD|br|H;Irelia|AD|br|HR;Ivern|AP|en|S;Janna|AP|en|SC;Jarvan IV|AD|br|C;Jax|M|br|R;Jayce|AD|aa|B;Jhin|AD|mk|B;Jinx|AD|mk|R;K'Sante|AD|tk|TC;Kai'Sa|M|mk|RB;Kalista|AD|mk|R;Karma|AP|en|S;Karthus|AP|mg|;Kassadin|AP|ap|B;Katarina|AP|ap|B;Kayle|AP|ah|R;Kayn|AD|aa|B;Kennen|AP|mg|C;Kha'Zix|AD|aa|B;Kindred|AD|mk|R;Kled|AD|br|;Kog'Maw|AD|mk|R;LeBlanc|AP|ap|B;Lee Sin|AD|br|B;Leona|AP|tk|TC;Lillia|AP|mg|;Lissandra|AP|mg|C;Lucian|AD|mk|B;Lulu|AP|en|S;Lux|AP|mg|CS;Malphite|AP|tk|TC;Malzahar|AP|mg|C;Maokai|AP|tk|TCH;Master Yi|AD|mk|RH;Mel|AP|mg|;Milio|AP|en|SH;Miss Fortune|AD|mk|B;Mordekaiser|AP|br|S;Morgana|AP|mg|C;Naafiri|AD|aa|B;Nami|AP|en|HC;Nasus|AD|br|TH;Nautilus|AP|tk|TC;Neeko|AP|mg|C;Nidalee|AP|ap|B;Nilah|AD|mk|RH;Nocturne|AD|aa|B;Nunu & Willump|AP|tk|TC;Olaf|AD|br|H;Orianna|AP|mg|SC;Ornn|AP|tk|TC;Pantheon|AD|aa|B;Poppy|AD|tk|TC;Pyke|AD|aa|BC;Qiyana|AD|aa|BC;Quinn|AD|mk|B;Rakan|AP|en|CS;Rammus|AP|tk|TC;Rek'Sai|AD|br|;Rell|AP|tk|TC;Renata Glasc|AP|en|S;Renekton|AD|br|H;Rengar|AD|aa|B;Riven|AD|br|SB;Rumble|AP|mg|;Ryze|AP|mg|;Samira|AD|mk|BH;Sejuani|AP|tk|TC;Senna|AD|mk|H;Seraphine|AP|en|HSC;Sett|AD|br|S;Shaco|AD|aa|B;Shen|AP|tk|TS;Shyvana|AD|br|;Singed|AP|tk|T;Sion|AD|tk|TC;Sivir|AD|mk|RS;Skarner|AD|tk|TC;Smolder|AD|mk|;Sona|AP|en|HS;Soraka|AP|en|H;Swain|AP|mg|HC;Sylas|AP|ap|H;Syndra|AP|mg|BC;Tahm Kench|AP|tk|TS;Taliyah|AP|mg|C;Talon|AD|aa|B;Taric|AP|tk|HSC;Teemo|AP|ah|;Thresh|AP|tk|CS;Tristana|AD|mk|RB;Trundle|AD|br|H;Tryndamere|AD|br|R;Twisted Fate|AP|mg|C;Twitch|AD|mk|R;Udyr|M|br|T;Urgot|AD|br|S;Varus|AD|mk|;Vayne|AD|mk|R;Veigar|AP|mg|BC;Vel'Koz|AP|mg|;Vex|AP|mg|B;Vi|AD|br|C;Viego|AD|br|H;Viktor|AP|mg|;Vladimir|AP|mg|H;Volibear|M|br|H;Warwick|AD|br|H;Wukong|AD|br|C;Xayah|AD|mk|R;Xerath|AP|mg|;Xin Zhao|AD|br|;Yasuo|AD|br|RS;Yone|AD|br|RS;Yorick|AD|br|;Yunara|AD|mk|R;Yuumi|AP|en|HS;Zac|AP|tk|TCH;Zed|AD|aa|B;Zeri|AD|mk|RS;Ziggs|AP|mg|;Zilean|AP|en|C;Zoe|AP|mg|B;Zyra|AP|mg|C"
+CHAMPS_RAW = "Aatrox|AD|br|H;Ahri|AP|mg|B;Akali|AP|ap|B;Akshan|AD|mk|B;Alistar|AP|tk|TC;Ambessa|AD|br|H;Amumu|AP|tk|TC;Anivia|AP|mg|C;Annie|AP|mg|BC;Aphelios|AD|mk|R;Ashe|AD|mk|RC;Aurelion Sol|AP|mg|;Aurora|AP|mg|B;Azir|AP|ah|;Bard|AP|en|C;Bel'Veth|AD|br|R;Blitzcrank|AP|tk|C;Brand|AP|mg|;Braum|AD|tk|TC;Briar|AD|br|HB;Caitlyn|AD|mk|R;Camille|AD|br|B;Cassiopeia|AP|mg|C;Cho'Gath|AP|tk|TC;Corki|AP|mk|;Darius|AD|br|C;Diana|AP|ap|B;Dr. Mundo|AD|tk|TH;Draven|AD|mk|R;Ekko|AP|ap|B;Elise|AP|ap|B;Evelynn|AP|ap|B;Ezreal|AD|mk|;Fiddlesticks|AP|mg|CH;Fiora|AD|br|H;Fizz|AP|ap|B;Galio|AP|tk|TC;Gangplank|AD|br|B;Garen|AD|br|T;Gnar|AD|br|TC;Gragas|AP|tk|TC;Graves|AD|mk|B;Gwen|AP|br|H;Hecarim|AD|br|C;Heimerdinger|AP|mg|;Hwei|AP|mg|C;Illaoi|AD|br|H;Irelia|AD|br|HR;Ivern|AP|en|S;Janna|AP|en|SC;Jarvan IV|AD|br|C;Jax|M|br|R;Jayce|AD|aa|B;Jhin|AD|mk|B;Jinx|AD|mk|R;K'Sante|AD|tk|TC;Kai'Sa|M|mk|RB;Kalista|AD|mk|R;Karma|AP|en|S;Karthus|AP|mg|;Kassadin|AP|ap|B;Katarina|AP|ap|B;Kayle|AP|ah|R;Kayn|AD|aa|BH;Kennen|AP|mg|C;Kha'Zix|AD|aa|B;Kindred|AD|mk|R;Kled|AD|br|;Kog'Maw|AD|mk|R;LeBlanc|AP|ap|B;Lee Sin|AD|br|B;Leona|AP|tk|TC;Lillia|AP|mg|;Lissandra|AP|mg|C;Lucian|AD|mk|B;Lulu|AP|en|S;Lux|AP|mg|CS;Malphite|AP|tk|TC;Malzahar|AP|mg|C;Maokai|AP|tk|TCH;Master Yi|AD|mk|RH;Mel|AP|mg|;Milio|AP|en|SH;Miss Fortune|AD|mk|B;Mordekaiser|AP|br|S;Morgana|AP|mg|C;Naafiri|AD|aa|B;Nami|AP|en|HC;Nasus|AD|br|TH;Nautilus|AP|tk|TC;Neeko|AP|mg|C;Nidalee|AP|ap|B;Nilah|AD|mk|RH;Nocturne|AD|aa|B;Nunu & Willump|AP|tk|TC;Olaf|AD|br|H;Orianna|AP|mg|SC;Ornn|AP|tk|TC;Pantheon|AD|aa|B;Poppy|AD|tk|TC;Pyke|AD|aa|BC;Qiyana|AD|aa|BC;Quinn|AD|mk|B;Rakan|AP|en|CS;Rammus|AP|tk|TC;Rek'Sai|AD|br|;Rell|AP|tk|TC;Renata Glasc|AP|en|S;Renekton|AD|br|H;Rengar|AD|aa|B;Riven|AD|br|SB;Rumble|AP|mg|;Ryze|AP|mg|;Samira|AD|mk|BH;Sejuani|AP|tk|TC;Senna|AD|mk|H;Seraphine|AP|en|HSC;Sett|AD|br|S;Shaco|AD|aa|B;Shen|AP|tk|TS;Shyvana|AD|br|;Singed|AP|tk|T;Sion|AD|tk|TC;Sivir|AD|mk|RS;Skarner|AD|tk|TC;Smolder|AD|mk|;Sona|AP|en|HS;Soraka|AP|en|H;Swain|AP|mg|HC;Sylas|AP|ap|H;Syndra|AP|mg|BC;Tahm Kench|AP|tk|TS;Taliyah|AP|mg|C;Talon|AD|aa|B;Taric|AP|tk|HSC;Teemo|AP|ah|;Thresh|AP|tk|CS;Tristana|AD|mk|RB;Trundle|AD|br|H;Tryndamere|AD|br|R;Twisted Fate|AP|mg|C;Twitch|AD|mk|R;Udyr|M|br|T;Urgot|AD|br|S;Varus|AD|mk|;Vayne|AD|mk|R;Veigar|AP|mg|BC;Vel'Koz|AP|mg|;Vex|AP|mg|B;Vi|AD|br|C;Viego|AD|br|H;Viktor|AP|mg|;Vladimir|AP|mg|H;Volibear|M|br|H;Warwick|AD|br|H;Wukong|AD|br|C;Xayah|AD|mk|R;Xerath|AP|mg|;Xin Zhao|AD|br|;Yasuo|AD|br|RS;Yone|AD|br|RS;Yorick|AD|br|;Yunara|AD|mk|R;Yuumi|AP|en|HS;Zac|AP|tk|TCH;Zed|AD|aa|B;Zeri|AD|mk|RS;Ziggs|AP|mg|;Zilean|AP|en|C;Zoe|AP|mg|B;Zyra|AP|mg|C"
 
 
 def norm(s):
@@ -340,7 +340,7 @@ BUILDS = {
             "late": [["Void Staff"], ["Morellonomicon"]]},
 }
 # ---------- Online updates from the GitHub repository ----------
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 REPO_RAW = "https://raw.githubusercontent.com/rivs-k/lol-shop-advisor/main/"
 UPDATABLE = {"shop_advisor.py", "Start.bat", "README.md", "shop_default.json", "builds.json"}
 
@@ -478,7 +478,7 @@ def build_type(c, role):
 # ---------- Analysis of the game (same info as the Tab scoreboard) ----------
 def build_of(pl):
     gold = ad = ap = armor = mr = hp = crit = aspd = 0
-    leth = antiheal = False
+    leth = antiheal = vamp = False
     items = []
     for i in pl.get("items", []):
         d = BYID.get(i.get("itemID"))
@@ -502,6 +502,8 @@ def build_of(pl):
             leth = True
         if d["en"] in ANTIHEAL:
             antiheal = True
+        if d["price"] >= 2500 and {"LifeSteal", "SpellVamp"} & set(d.get("tags", [])):
+            vamp = True                     # heals himself with his items (Bloodthirster, Riftmaker...)
     c = champ_of(pl)
     dmg = c["d"] if c else "M"
     if ad + ap >= 40:                       # items tell better than the champion where the damage comes from
@@ -513,13 +515,13 @@ def build_of(pl):
     if tank or (c and "T" in c["t"]): label.append(T("label.tank"))
     if antiheal: label.append(T("label.antiheal"))
     return {"gold": gold, "dmg": dmg, "crit": crit, "aspd": aspd, "ap": ap, "ad": ad, "leth": leth,
-            "tank": tank, "antiheal": antiheal, "items": items, "label": ", ".join(label)}
+            "tank": tank, "antiheal": antiheal, "vamp": vamp, "items": items, "label": ", ".join(label)}
 
 
 def profile(players):
     ad = ap = 0.0
     p = {k: [] for k in "HTCBSR"}
-    p.update(crit=[], leth=[], antiheal=[], names=[])
+    p.update(crit=[], leth=[], antiheal=[], names=[], Hstrong=[])
     for pl in players:
         c = champ_of(pl)
         if not c:
@@ -542,6 +544,11 @@ def profile(players):
         if b["crit"] >= 0.25: p["crit"].append(nm)
         if b["leth"]: p["leth"].append(nm)
         if b["antiheal"]: p["antiheal"].append(nm)
+        if b["vamp"] and nm not in p["H"]:
+            p["H"].append(nm)
+        sc = pl.get("scores", {})
+        if nm in p["H"] and (sc.get("kills", 0) > sc.get("deaths", 0) or b["gold"] >= 3000):
+            p["Hstrong"].append(nm)         # a healer who is doing well: one is enough to need anti-heal
     p["n"] = len(p["names"])
     p["ad"] = ad / (ad + ap) if ad + ap else 0.5
     return p
@@ -585,24 +592,31 @@ SURVIVE = {"mg": (["Zhonya's Hourglass"], ["Banshee's Veil"]),
            "br": (["Death's Dance", "Sterak's Gage"], ["Maw of Malmortius", "Spirit Visage"]),
            "tk": (["Randuin's Omen", "Thornmail"], ["Force of Nature", "Kaenic Rookern"])}
 SURVIVE.update(ap=SURVIVE["mg"], ah=SURVIVE["mg"], en=SURVIVE["mg"], aa=SURVIVE["mk"])
-SELF = {"t": -1.0, "low": False, "dry": 0}
+SELF = {"t": -1.0, "low": False, "dry": 0, "lowt": 0.0}
 STEALTHY = {norm(x) for x in ("Evelynn", "Akali", "Twitch", "Shaco", "Kha'Zix", "Rengar", "Pyke", "Teemo", "Wukong", "Vayne", "Talon")}
 
 
 def track_self(ap_, me, gtime):
     """Watches how YOUR game goes: how many times your mana runs out."""
     if gtime < SELF["t"] - 5:
-        SELF.update(low=False, dry=0)                   # new game
+        SELF.update(low=False, dry=0, lowt=0.0)         # new game
+    dt = min(max(gtime - SELF["t"], 0), 2) if SELF["t"] >= 0 else 0
     SELF["t"] = gtime
     st = ap_.get("championStats", {}) or {}
     if me.get("isDead") or str(st.get("resourceType", "")).upper() != "MANA" or (st.get("resourceMax") or 0) < 50:
         return
     r = (st.get("resourceValue") or 0) / st["resourceMax"]
-    if not SELF["low"] and r < 0.12:
+    if r < 0.25:
+        SELF["lowt"] += dt                              # time spent with almost no mana
+    if not SELF["low"] and r < 0.15:
         SELF["low"] = True
         SELF["dry"] += 1                                # out of mana once more
-    elif SELF["low"] and r > 0.5:
+    elif SELF["low"] and r > 0.4:
         SELF["low"] = False
+
+
+def mana_trouble():
+    return SELF["dry"] >= 2 or SELF["lowt"] >= 45
 
 
 def gives_mana(name):
@@ -705,11 +719,14 @@ def advise(g):
     add = lambda name, why, pr: sit.append((pick(name), why, pr)) if pick(name) else None
     H, Tk = ep["H"], ep["T"]
     # anti-heal
-    if len(H) >= 2 or (H and len(H) >= 1 and tc and champ_name(tc) in H):
+    mypos = (me.get("position") or "").upper()
+    lane = {"BOTTOM", "UTILITY"} if mypos in ("BOTTOM", "UTILITY") else {mypos} if mypos else set()
+    facing = [champ_name(champ_of(p)) for p in enemies if champ_of(p) and (p.get("position") or "").upper() in lane]
+    if len(H) >= 2 or ep["Hstrong"] or (tc and champ_name(tc) in H) or any(n in H for n in facing):
         ah_item = {"mk": "Mortal Reminder", "aa": "Chempunk Chainsword", "br": "Chempunk Chainsword",
                    "mg": "Morellonomicon", "ap": "Morellonomicon", "ah": "Morellonomicon",
                    "tk": "Thornmail", "en": "Oblivion Orb"}[cls]
-        add(ah_item, TN("why.antiheal", H), 3 * len(H))
+        add(ah_item, TN("why.antiheal", H), 3 * len(H) + (3 if ep["Hstrong"] or any(n in H for n in facing) else 0))
     # penetration against tanks
     if len(Tk) >= 2:
         pen = {"mk": "Lord Dominik's Regards", "aa": "Serylda's Grudge", "br": "Black Cleaver",
@@ -789,13 +806,13 @@ def advise(g):
 
     # ---- How YOU play: always out of mana, or dying a lot -> that comes first
     my = me.get("scores", {})
-    mana_trouble = SELF["dry"] >= 3 and not any(gives_mana(BYID[i]["en"]) for i in owned_ids if i in BYID)
-    if mana_trouble:
+    short_mana = mana_trouble() and not any(gives_mana(BYID[i]["en"]) for i in owned_ids if i in BYID)
+    if short_mana:
         plan = [c[0] for c in core] + [x[0] for x in sit]
         mname = next((n for n in plan if gives_mana(n)), None) or \
             next((n for n in MANA_ITEMS.get(cls, []) if gives_mana(n)), None)
         if mname:
-            why = T("why.mana", n=SELF["dry"])
+            why = T("why.mana")
             k = next((i for i, c in enumerate(core) if c[0] == mname), None)
             if k is not None:
                 core.insert(0, (mname, why))
@@ -900,7 +917,7 @@ def advise(g):
         elx = pick({"tk": "Elixir of Iron", "mk": "Elixir of Wrath", "aa": "Elixir of Wrath", "br": "Elixir of Wrath"}.get(cls, "Elixir of Sorcery"))
         if elx:
             tips.insert(0, T("tip.elixir", item=ITEMS[elx]["name"]))
-    if SELF["dry"] >= 3:
+    if mana_trouble():
         tips.append(T("tip.mana"))
     if dying:
         tips.append(T("tip.dying"))
