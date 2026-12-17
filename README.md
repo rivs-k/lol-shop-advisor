@@ -16,6 +16,10 @@
   <a href="https://github.com/rivs-k/lol-shop-advisor/archive/refs/heads/main.zip">
     <img src="https://img.shields.io/badge/%E2%AC%87%20T%C3%A9l%C3%A9charger%20%2F%20Download-c8aa6e?style=for-the-badge" alt="Télécharger / Download" height="42">
   </a>
+  &nbsp;
+  <a href="https://github.com/rivs-k/lol-shop-advisor/discussions">
+    <img src="https://img.shields.io/badge/%F0%9F%92%AC%20Donner%20mon%20avis%20%2F%20Feedback-0ac8b9?style=for-the-badge" alt="Donner mon avis / Feedback" height="42">
+  </a>
 </p>
 
 <p align="center"><img src="preview.svg" alt="Le cadre par-dessus le jeu / The panel over the game" width="860"></p>
@@ -45,6 +49,8 @@
   <i>Settings? In `config.json`.</i>
 - **Autre langue ?** Copie `lang/en.json`, traduis-le, c'est tout.<br>
   <i>Another language? Copy `lang/en.json` and translate it.</i>
+- **Un bug, une idée ?** Passe sur les [Discussions](https://github.com/rivs-k/lol-shop-advisor/discussions), ou ouvre une [Issue](https://github.com/rivs-k/lol-shop-advisor/issues) pour un bug.<br>
+  <i>A bug or an idea? Use Discussions, or open an Issue for a bug.</i>
 - **C'est sûr ?** Oui : il lit seulement les données officielles que le jeu met à disposition, ne touche à rien et n'automatise rien.<br>
   <i>Safe? It only reads the game's official data and changes nothing.</i>
 
