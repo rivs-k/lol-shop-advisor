@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "files": [
     "shop_advisor.py",
     "Start.bat",
@@ -10,7 +10,7 @@
     "lang/en.json"
   ],
   "notes": {
-    "fr": "Objet à mana proposé plus vite, anti-soins dès qu'un ennemi qui se soigne est dangereux ou face à toi, prix plus simple.",
-    "en": "Mana item suggested sooner, anti-heal as soon as a healing enemy is dangerous or in your lane, simpler price."
+    "fr": "Les champions à mana commencent par un objet qui en donne, et le morceau à acheter d'abord donne du mana.",
+    "en": "Mana champions start with an item that gives mana, and the piece to buy first gives mana."
   }
 }
