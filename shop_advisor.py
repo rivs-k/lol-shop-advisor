@@ -340,7 +340,7 @@ BUILDS = {
             "late": [["Void Staff"], ["Morellonomicon"]]},
 }
 # ---------- Online updates from the GitHub repository ----------
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 REPO_RAW = "https://raw.githubusercontent.com/rivs-k/lol-shop-advisor/main/"
 UPDATABLE = {"shop_advisor.py", "Start.bat", "README.md", "shop_default.json", "builds.json"}
 
@@ -586,7 +586,9 @@ MANA_ITEMS = {"mg": ["Luden's Echo", "Malignance", "Blackfire Torch", "Archangel
               "en": ["Moonstone Renewer", "Echoes of Helia", "Staff of Flowing Water", "Redemption", "Dawncore"],
               "tk": ["Winter's Approach", "Frozen Heart"],
               "mk": ["Essence Reaver", "Manamune"]}
-MANA_ITEMS.update(ap=MANA_ITEMS["mg"], ah=MANA_ITEMS["mg"], aa=MANA_ITEMS["mk"], br=["Manamune", "Essence Reaver"])
+MANA_ITEMS.update(ap=["Malignance", "Luden's Echo", "Blackfire Torch"], ah=MANA_ITEMS["mg"], aa=MANA_ITEMS["mk"],
+                  br=["Manamune", "Essence Reaver"], mgs=["Malignance", "Luden's Echo", "Blackfire Torch"])
+MANA_FIRST = {"mg", "ap", "mgs", "en"}        # casters who run dry early: their 1st item must give mana
 SURVIVE = {"mg": (["Zhonya's Hourglass"], ["Banshee's Veil"]),
            "mk": (["Guardian Angel"], ["Maw of Malmortius", "Guardian Angel"]),
            "br": (["Death's Dance", "Sterak's Gage"], ["Maw of Malmortius", "Spirit Visage"]),
@@ -713,6 +715,14 @@ def advise(g):
             core.append((nm, T("why.first", what=item_why(nm)) if i == 0 else item_why(nm)))
     if support and adc_info and adc_info["style"] == "ap" and bt == "en":
         core = [c for c in core if c[0] != "Staff of Flowing Water"]
+
+    # ---- Casters: the 1st item gives mana, so you don't run dry early in the game
+    uses_mana = str((ap_.get("championStats") or {}).get("resourceType", "")).upper() == "MANA"
+    if uses_mana and cls in MANA_FIRST and core and not has(core[0][0]) and not gives_mana(core[0][0]):
+        mname = next((c[0] for c in core if gives_mana(c[0])), None) or \
+            next((n for n in MANA_ITEMS.get(cls, []) if gives_mana(n)), None)
+        if mname and not has(mname):
+            core = [(mname, T("why.mana_first"))] + [c for c in core if c[0] != mname]
 
     # ---- Situational items (name, reason, priority)
     sit = []
@@ -886,7 +896,9 @@ def advise(g):
                             out += affordable(c_pieces, depth + 1)
                     return out
                 uniq = {}
-                for c_cost, d in sorted(affordable(pieces), key=lambda x: -x[0]):
+                mana_pc = uses_mana and (cls in MANA_FIRST or mana_trouble())
+                gm = lambda d: mana_pc and bool({"Mana", "ManaRegen"} & set(d.get("tags", [])))
+                for c_cost, d in sorted(affordable(pieces), key=lambda x: (not gm(x[1]), -x[0])):   # mana pieces first
                     uniq.setdefault(d["id"], (c_cost, d))
                 parts = [{"name": d["name"], "price": c_cost, "id": d["id"], "fx": d.get("fx", "")}
                          for c_cost, d in list(uniq.values())[:3]]
