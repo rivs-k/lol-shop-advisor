@@ -203,6 +203,7 @@
   "tip.stealth": "{names} peuvent devenir invisibles : change ta balise jaune pour « {item} » à la boutique, et pose des Balises de contrôle.",
   "tip.stealth_1": "{names} peut devenir invisible : change ta balise jaune pour « {item} » à la boutique, et pose des Balises de contrôle.",
   "tip.elixir": "Ton build est fini et tu as de l'or : achète un {item}, il te donne un gros bonus pendant 3 minutes avant un combat.",
+  "why.mana_first": "Ton champion utilise beaucoup de mana : commence par cet objet qui en donne, pour ne pas tomber à sec en début de partie.",
   "stat_short": [
     [
       "de régénération de base du mana",

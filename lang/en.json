@@ -203,6 +203,7 @@
   "tip.stealth": "{names} can turn invisible: swap your yellow trinket for {item} at the shop, and place Control Wards.",
   "tip.stealth_1": "{names} can turn invisible: swap your yellow trinket for {item} at the shop, and place Control Wards.",
   "tip.elixir": "Your build is done and you have gold: buy an {item}, it gives a big bonus for 3 minutes before a fight.",
+  "why.mana_first": "Your champion uses a lot of mana: start with this item that gives mana, so you don't run dry early in the game.",
   "stat_short": [
     [
       "Base Mana Regen",
