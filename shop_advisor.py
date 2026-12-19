@@ -131,6 +131,12 @@ ITEMS, BYID, ICONS = {}, {}, {}
 ICON_FAIL = {}            # item id -> time of the last failed download (retried after 20 s)
 ITEM_SOURCE = {"version": None}
 SUPPORT_QUEST_IDS = {3865, 3866, 3867, 3869, 3870, 3871, 3876, 3877}
+SUPPORT_READY = 3867      # Bounty of Worlds: can be upgraded for free into one of the 5 items below
+SUPPORT_EVOLVE = {"en": ("Dream Maker", "why.sup_dream"), "mgs": ("Zaz'Zak's Realmspike", "why.sup_zazzak"),
+                  "tks": ("Celestial Opposition", "why.sup_celestial"), "aa": ("Bloodsong", "why.sup_bloodsong"),
+                  "mk": ("Bloodsong", "why.sup_bloodsong"), "br": ("Bloodsong", "why.sup_bloodsong")}
+# Boots upgraded by the role quest (ADC...): other item ids, kept in their own slot next to the inventory
+TIER3_BOOTS = {3168, 3170, 3171, 3172, 3173, 3174, 3175, 3176}
 ANTIHEAL = {"Morellonomicon", "Mortal Reminder", "Chempunk Chainsword", "Thornmail",
             "Oblivion Orb", "Executioner's Calling", "Bramble Vest"}
 BOOT_NAMES = ["Berserker's Greaves", "Sorcerer's Shoes", "Plated Steelcaps", "Mercury's Treads",
@@ -340,7 +346,7 @@ BUILDS = {
             "late": [["Void Staff"], ["Morellonomicon"]]},
 }
 # ---------- Online updates from the GitHub repository ----------
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 REPO_RAW = "https://raw.githubusercontent.com/rivs-k/lol-shop-advisor/main/"
 UPDATABLE = {"shop_advisor.py", "Start.bat", "README.md", "shop_default.json", "builds.json"}
 
@@ -594,14 +600,14 @@ SURVIVE = {"mg": (["Zhonya's Hourglass"], ["Banshee's Veil"]),
            "br": (["Death's Dance", "Sterak's Gage"], ["Maw of Malmortius", "Spirit Visage"]),
            "tk": (["Randuin's Omen", "Thornmail"], ["Force of Nature", "Kaenic Rookern"])}
 SURVIVE.update(ap=SURVIVE["mg"], ah=SURVIVE["mg"], en=SURVIVE["mg"], aa=SURVIVE["mk"])
-SELF = {"t": -1.0, "low": False, "dry": 0, "lowt": 0.0}
+SELF = {"t": -1.0, "low": False, "dry": 0, "lowt": 0.0, "boots": False}
 STEALTHY = {norm(x) for x in ("Evelynn", "Akali", "Twitch", "Shaco", "Kha'Zix", "Rengar", "Pyke", "Teemo", "Wukong", "Vayne", "Talon")}
 
 
 def track_self(ap_, me, gtime):
     """Watches how YOUR game goes: how many times your mana runs out."""
     if gtime < SELF["t"] - 5:
-        SELF.update(low=False, dry=0, lowt=0.0)         # new game
+        SELF.update(low=False, dry=0, lowt=0.0, boots=False)   # new game
     dt = min(max(gtime - SELF["t"], 0), 2) if SELF["t"] >= 0 else 0
     SELF["t"] = gtime
     st = ap_.get("championStats", {}) or {}
@@ -658,6 +664,11 @@ def advise(g):
     def has(name):
         it = ITEMS.get(name)
         return bool(it) and (it["id"] in owned_ids or norm(it["name"]) in owned_names or norm(it["en"]) in owned_names)
+
+    # Boots: any boots seen once this game count (upgraded boots move to their own slot)
+    if any(i in TIER3_BOOTS or (i in BYID and "Boots" in BYID[i]["tags"] and BYID[i]["price"] > 300) for i in owned_ids):
+        SELF["boots"] = True
+    boots_done = SELF["boots"]
 
     ep = profile(enemies)
     tips = []
@@ -855,7 +866,7 @@ def advise(g):
         if not n or n in seen or n not in ITEMS:
             continue
         seen.add(n)
-        owned = has(n) or (n == boots[0] and any(has(b) for b in BOOT_NAMES if b != "Boots"))
+        owned = has(n) or (n == boots[0] and (boots_done or any(has(b) for b in BOOT_NAMES if b != "Boots")))
         v = item_view(n, why, owned, kind)
         if not owned:
             v["price"] = recipe(v["id"], dict(owned_count))[0]
@@ -904,6 +915,12 @@ def advise(g):
                          for c_cost, d in list(uniq.values())[:3]]
             nxt = dict(target, price=cost, full=it["price"], missing=missing, parts=parts)
 
+
+    # ---- Support item ready to evolve (free): say which of the 5 choices is the best for you
+    if SUPPORT_READY in owned_ids and not (owned_ids & (SUPPORT_QUEST_IDS - {3865, 3866, 3867})):
+        evo = SUPPORT_EVOLVE.get(bt, ("Solstice Sleigh", "why.sup_sleigh"))
+        if evo[0] in ITEMS:
+            nxt = dict(item_view(evo[0], T(evo[1])), price=0, full=0, missing=0, parts=[], evolve=True)
 
     # ---- Full inventory: a new item needs a free slot (unless it is built from something you own)
     inv, inv_full = inventory(me)
@@ -1078,7 +1095,7 @@ if(s.status!=='ok'){a.innerHTML=`<p class="wait">${esc(s.msg)}</p>`;return}
 document.getElementById('sub').innerHTML=`${esc(s.champ)} · ${esc(s.role_label)} · ${esc(s.type_label)} · ${Math.floor(s.time/60)} min · <span class="gold">${s.gold} ${esc(f('ui.gold'))}</span>${s.demo?'<span class="tag">DEMO</span>':''}${s.version?' · patch '+esc(s.version):''}`;
 const n=s.next;let h='';
 if(n){h+=`<div class="big"><div class="lab">${esc(f('page.buy_now'))}</div><div class="name">${ico(n.id,'ic')}${esc(n.name)}</div>
-<div>${n.missing?esc(f(n.full>n.price?'ui.price_missing_parts':'ui.price_missing',{price:n.price,full:n.full,missing:n.missing})):`<span class="ok">${esc(f('ui.can_buy',{price:n.price}))}</span>`}</div>
+<div>${n.missing?esc(f(n.full>n.price?'ui.price_missing_parts':'ui.price_missing',{price:n.price,full:n.full,missing:n.missing})):`<span class="ok">${esc(n.evolve?f('ui.evolve_free',{}):f('ui.can_buy',{price:n.price}))}</span>`}</div>
 ${n.act&&n.act.length?`<div class="e" style="margin-top:6px;color:var(--gold)">${esc(f('ui.active',{name:n.act[0],txt:n.act[1]}))}</div>`:''}
 ${n.sell?`<div class="e" style="margin-top:6px;color:var(--red)">${ico(n.sell.id,'ics')}${esc(f('ui.sell',{item:n.sell.name}))}</div>`:''}
 ${n.missing&&n.parts.length?`<div class="e" style="margin-top:6px">${ico(n.parts[0].id,'ics')}${esc(f(n.parts[0].fx?'ui.parts_fx':'ui.parts',{item:n.parts[0].name,price:n.parts[0].price,fx:n.parts[0].fx||''}))}</div>`:''}
@@ -1676,7 +1693,7 @@ def overlay():
                         money.config(text=T("ui.price_missing_parts" if n.get("full", 0) > n["price"] else "ui.price_missing",
                                              price=n["price"], full=n.get("full", 0), missing=n["missing"]), fg=GOLD)
                     else:
-                        money.config(text="✓ " + T("ui.can_buy", price=n["price"]), fg=TEAL)
+                        money.config(text="✓ " + (T("ui.evolve_free") if n.get("evolve") else T("ui.can_buy", price=n["price"])), fg=TEAL)
                 parts.config(fg=RED if n and n.get("sell") else MUTE)
                 set_lower([
                     (why, ("💡 " + n["why"]) if n else "", (0, 4)),
