@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "files": [
     "shop_advisor.py",
     "Start.bat",
@@ -10,7 +10,7 @@
     "lang/en.json"
   ],
   "notes": {
-    "fr": "Les champions à mana commencent par un objet qui en donne, et le morceau à acheter d'abord donne du mana.",
-    "en": "Mana champions start with an item that gives mana, and the piece to buy first gives mana."
+    "fr": "Conseille la meilleure évolution de l'objet de support. Les bottes améliorées par la quête de rôle (ADC…) sont bien comptées.",
+    "en": "Suggests the best support item upgrade. Boots upgraded by the role quest (ADC...) are now counted."
   }
 }
