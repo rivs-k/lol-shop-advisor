@@ -204,6 +204,12 @@
   "tip.stealth_1": "{names} peut devenir invisible : change ta balise jaune pour « {item} » à la boutique, et pose des Balises de contrôle.",
   "tip.elixir": "Ton build est fini et tu as de l'or : achète un {item}, il te donne un gros bonus pendant 3 minutes avant un combat.",
   "why.mana_first": "Ton champion utilise beaucoup de mana : commence par cet objet qui en donne, pour ne pas tomber à sec en début de partie.",
+  "ui.evolve_free": "Gratuit : choisis-la dans la boutique, ton objet de support peut évoluer",
+  "why.sup_dream": "Choisis cette évolution car tu soignes et protèges tes alliés : chaque soin ou bouclier leur donne une bulle qui les fait taper plus fort et encaisser moins.",
+  "why.sup_zazzak": "Choisis cette évolution car tu fais des dégâts avec tes sorts : chaque sort qui touche un champion déclenche une explosion en plus.",
+  "why.sup_celestial": "Choisis cette évolution car tu es en première ligne : tu encaisses moins de dégâts des champions, puis tu les ralentis.",
+  "why.sup_bloodsong": "Choisis cette évolution car tu attaques juste après tes sorts : ton attaque fait plus mal et la cible prend plus de dégâts de ton équipe.",
+  "why.sup_sleigh": "Choisis cette évolution car tu ralentis ou immobilises souvent les ennemis : ça te soigne et vous donne de la vitesse, à toi et à un allié.",
   "stat_short": [
     [
       "de régénération de base du mana",

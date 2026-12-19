@@ -204,6 +204,12 @@
   "tip.stealth_1": "{names} can turn invisible: swap your yellow trinket for {item} at the shop, and place Control Wards.",
   "tip.elixir": "Your build is done and you have gold: buy an {item}, it gives a big bonus for 3 minutes before a fight.",
   "why.mana_first": "Your champion uses a lot of mana: start with this item that gives mana, so you don't run dry early in the game.",
+  "ui.evolve_free": "Free: pick it in the shop, your support item can evolve",
+  "why.sup_dream": "Pick this upgrade because you heal and shield your allies: each heal or shield gives them a bubble that makes them hit harder and take less damage.",
+  "why.sup_zazzak": "Pick this upgrade because you deal damage with your spells: each spell that hits a champion triggers an extra explosion.",
+  "why.sup_celestial": "Pick this upgrade because you are on the front line: you take less damage from champions, then slow them.",
+  "why.sup_bloodsong": "Pick this upgrade because you attack right after your spells: your attack hits harder and the target takes more damage from your team.",
+  "why.sup_sleigh": "Pick this upgrade because you often slow or root enemies: it heals you and gives speed to you and an ally.",
   "stat_short": [
     [
       "Base Mana Regen",
