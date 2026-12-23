@@ -24,8 +24,8 @@
 
 <p align="center"><img src="preview.svg" alt="Le cadre par-dessus le jeu / The panel over the game" width="860"></p>
 
-<p align="center">Le cadre apparaît <b>quand tu ouvres la boutique</b> ou que tu rappelles, puis disparaît.<br>
-<i>The panel shows up when you open the shop or recall, then goes away.</i></p>
+<p align="center">Le cadre apparaît <b>quand tu ouvres la boutique</b> ou que tu rappelles. Le reste du temps, une petite ligne discrète affiche ton prochain objet et l'or qu'il te manque.<br>
+<i>The panel shows up when you open the shop or recall. The rest of the time, a small line shows your next item and the gold you still need.</i></p>
 
 ## ✨ Ce qu'il fait / What it does
 
@@ -45,7 +45,7 @@
   <i>Updates? Automatic.</i>
 - **Le cadre ne s'affiche pas boutique ouverte ?** Il apprend ta boutique tout seul à ton premier achat. Sinon, boutique ouverte, appuie une fois sur **Ctrl+Alt+S**.<br>
   <i>Panel not showing? It learns your shop at your first purchase. Otherwise press Ctrl+Alt+S once with the shop open.</i>
-- **Réglages ?** Dans `config.json` : langue, rôle, transparence, position.<br>
+- **Réglages ?** Dans `config.json` : langue, rôle, transparence (`transparency_small` pour la petite ligne), position.<br>
   <i>Settings? In `config.json`.</i>
 - **Autre langue ?** Copie `lang/en.json`, traduis-le, c'est tout.<br>
   <i>Another language? Copy `lang/en.json` and translate it.</i>

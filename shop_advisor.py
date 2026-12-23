@@ -131,10 +131,6 @@ ITEMS, BYID, ICONS = {}, {}, {}
 ICON_FAIL = {}            # item id -> time of the last failed download (retried after 20 s)
 ITEM_SOURCE = {"version": None}
 SUPPORT_QUEST_IDS = {3865, 3866, 3867, 3869, 3870, 3871, 3876, 3877}
-SUPPORT_READY = 3867      # Bounty of Worlds: can be upgraded for free into one of the 5 items below
-SUPPORT_EVOLVE = {"en": ("Dream Maker", "why.sup_dream"), "mgs": ("Zaz'Zak's Realmspike", "why.sup_zazzak"),
-                  "tks": ("Celestial Opposition", "why.sup_celestial"), "aa": ("Bloodsong", "why.sup_bloodsong"),
-                  "mk": ("Bloodsong", "why.sup_bloodsong"), "br": ("Bloodsong", "why.sup_bloodsong")}
 # Boots upgraded by the role quest (ADC...): other item ids, kept in their own slot next to the inventory
 TIER3_BOOTS = {3168, 3170, 3171, 3172, 3173, 3174, 3175, 3176}
 ANTIHEAL = {"Morellonomicon", "Mortal Reminder", "Chempunk Chainsword", "Thornmail",
@@ -345,10 +341,19 @@ BUILDS = {
             "core": [["Liandry's Torment"], ["Rylai's Crystal Scepter"], ["Zhonya's Hourglass"]],
             "late": [["Void Staff"], ["Morellonomicon"]]},
 }
+CHAMP_BUILDS = {}         # builds made for one champion ("champions" in builds.json): normalized name -> build
+# Items the game does not let you own together
+EXCLUSIVE = [{"Lord Dominik's Regards", "Mortal Reminder", "Serylda's Grudge", "Black Cleaver", "Terminus"},
+             {"Immortal Shieldbow", "Sterak's Gage", "Maw of Malmortius", "Archangel's Staff"},
+             {"Trinity Force", "Lich Bane", "Iceborn Gauntlet", "Essence Reaver"},
+             {"Manamune", "Archangel's Staff", "Winter's Approach"},
+             {"Mortal Reminder", "Chempunk Chainsword", "Morellonomicon", "Thornmail"}]   # allowed, but one anti-heal is enough
+# Items that turn into another one once charged: they still count as owned
+TRANSFORMS = {"Muramana": "Manamune", "Seraph's Embrace": "Archangel's Staff", "Fimbulwinter": "Winter's Approach"}
 # ---------- Online updates from the GitHub repository ----------
-VERSION = "1.7.0"
+VERSION = "1.8.0"
 REPO_RAW = "https://raw.githubusercontent.com/rivs-k/lol-shop-advisor/main/"
-UPDATABLE = {"shop_advisor.py", "Start.bat", "README.md", "shop_default.json", "builds.json"}
+UPDATABLE = {"shop_advisor.py", "Start.bat", "README.md", "shop_default.json", "builds.json", "icon.ico"}
 
 
 def fetch_raw(path, timeout=8):
@@ -390,8 +395,18 @@ def load_builds():
                     data = None
             except Exception:
                 data = None
+    try:                                              # a newer file next to the program wins
+        with open(os.path.join(HERE, "builds.json"), encoding="utf-8") as f:
+            mine = json.load(f)
+        if data and _valid_builds(mine.get("builds")) and str(mine.get("version", "")) > str(data.get("version", "")):
+            data, src = mine, "local"
+    except Exception:
+        pass
     if data and _valid_builds(data.get("builds")):
         BUILDS.update(data["builds"])
+        for k, b in (data.get("champions") or {}).items():
+            if _valid_builds({k: dict({"start": []}, **b)} if isinstance(b, dict) else None) and isinstance(b.get("roles"), list):
+                CHAMP_BUILDS[norm(k)] = b
         texts = data.get("texts", {})
         for k, v in texts.get("en", {}).items():          # explanations for items added after this version
             TEXTS.setdefault(k, v)
@@ -624,6 +639,8 @@ def track_self(ap_, me, gtime):
 
 
 def mana_trouble():
+    if SELF["t"] < 15 * 60:                             # early game: react the first time it happens
+        return SELF["dry"] >= 1 or SELF["lowt"] >= 15
     return SELF["dry"] >= 2 or SELF["lowt"] >= 45
 
 
@@ -650,6 +667,9 @@ def advise(g):
     role, role_src = detect_role(me, mine)
     bt = build_type(mine, role)
     base = BUILDS[bt]
+    own = CHAMP_BUILDS.get(norm(mine["n"])) if mine else None
+    if own and role in own["roles"]:                 # a build made for this champion
+        base = dict(base, boots=own["boots"], core=own["core"], late=own["late"])
     cls = {"tks": "tk", "mgs": "mg"}.get(bt, bt)      # family used for defensive choices
     support = role == "support"
 
@@ -660,10 +680,11 @@ def advise(g):
         if i.get("itemID"):
             owned_count[i["itemID"]] = owned_count.get(i["itemID"], 0) + 1
     owned_names = {norm(i.get("displayName")) for i in me.get("items", [])}
+    owned_en = {TRANSFORMS.get(BYID[i]["en"], BYID[i]["en"]) for i in owned_ids if i in BYID}
 
     def has(name):
         it = ITEMS.get(name)
-        return bool(it) and (it["id"] in owned_ids or norm(it["name"]) in owned_names or norm(it["en"]) in owned_names)
+        return bool(it) and (it["id"] in owned_ids or norm(it["name"]) in owned_names or norm(it["en"]) in owned_names or it["en"] in owned_en)
 
     # Boots: any boots seen once this game count (upgraded boots move to their own slot)
     if any(i in TIER3_BOOTS or (i in BYID and "Boots" in BYID[i]["tags"] and BYID[i]["price"] > 300) for i in owned_ids):
@@ -827,13 +848,22 @@ def advise(g):
 
     # ---- How YOU play: always out of mana, or dying a lot -> that comes first
     my = me.get("scores", {})
-    short_mana = mana_trouble() and not any(gives_mana(BYID[i]["en"]) for i in owned_ids if i in BYID)
+    no_mana_item = uses_mana and not any(gives_mana(n) for n in owned_en)
+    short_mana = mana_trouble() and no_mana_item
+    # The 1st item of the build is bought before anything else (even anti-heal),
+    # unless the enemy who heals is the one carrying the game
+    first = next((c for c in core[:1]), None)
+    healer_ahead = tc and champ_name(tc) in H
+    lead = (first[0], first[1], "core") if first and not healer_ahead else None
+    if no_mana_item and cls in MANA_FIRST and core and gives_mana(core[0][0]):
+        lead = (core[0][0], T("why.mana_first"), "core")
     if short_mana:
         plan = [c[0] for c in core] + [x[0] for x in sit]
         mname = next((n for n in plan if gives_mana(n)), None) or \
             next((n for n in MANA_ITEMS.get(cls, []) if gives_mana(n)), None)
         if mname:
             why = T("why.mana")
+            lead = (mname, why, "core")
             k = next((i for i, c in enumerate(core) if c[0] == mname), None)
             if k is not None:
                 core.insert(0, (mname, why))
@@ -856,7 +886,16 @@ def advise(g):
     urgent = [x for x in sit if x[2] >= 6 and x[0] not in core_names]
 
     # ---- Buying order: 1st core item, boots, urgent items, rest of the core, situational
-    order = [(x[0], x[1], "sit") for x in urgent if x[2] >= 9]       # out of mana all the time: first
+    # anti-heal already in the build: it moves up to 2nd place instead of buying two of them
+    if any(x[0] in ANTIHEAL for x in urgent):
+        k = next((i for i, c in enumerate(core) if i and c[0] in ANTIHEAL), None)
+        if k is not None:
+            why = next(x[1] for x in urgent if x[0] in ANTIHEAL)
+            urgent = [x for x in urgent if x[0] not in ANTIHEAL]
+            sit = [x for x in sit if x[0] not in ANTIHEAL]
+            core.insert(1, (core.pop(k)[0], why))
+    order = [lead] if lead else []
+    order += [(x[0], x[1], "sit") for x in urgent if x[2] >= 9]
     order += ([(core[0][0], core[0][1], "core")] if core else []) + [(boots[0], boots[1], "core")]
     order += [(x[0], x[1], "sit") for x in urgent]
     order += [(c[0], c[1], "core") for c in core[1:]]
@@ -865,6 +904,8 @@ def advise(g):
     for n, why, kind in order:
         if not n or n in seen or n not in ITEMS:
             continue
+        if not has(n) and any(n in g and ((g - {n}) & (seen | owned_en)) for g in EXCLUSIVE):
+            continue                                     # the shop would refuse it
         seen.add(n)
         owned = has(n) or (n == boots[0] and (boots_done or any(has(b) for b in BOOT_NAMES if b != "Boots")))
         v = item_view(n, why, owned, kind)
@@ -914,13 +955,6 @@ def advise(g):
                 parts = [{"name": d["name"], "price": c_cost, "id": d["id"], "fx": d.get("fx", "")}
                          for c_cost, d in list(uniq.values())[:3]]
             nxt = dict(target, price=cost, full=it["price"], missing=missing, parts=parts)
-
-
-    # ---- Support item ready to evolve (free): say which of the 5 choices is the best for you
-    if SUPPORT_READY in owned_ids and not (owned_ids & (SUPPORT_QUEST_IDS - {3865, 3866, 3867})):
-        evo = SUPPORT_EVOLVE.get(bt, ("Solstice Sleigh", "why.sup_sleigh"))
-        if evo[0] in ITEMS:
-            nxt = dict(item_view(evo[0], T(evo[1])), price=0, full=0, missing=0, parts=[], evolve=True)
 
     # ---- Full inventory: a new item needs a free slot (unless it is built from something you own)
     inv, inv_full = inventory(me)
@@ -1095,7 +1129,7 @@ if(s.status!=='ok'){a.innerHTML=`<p class="wait">${esc(s.msg)}</p>`;return}
 document.getElementById('sub').innerHTML=`${esc(s.champ)} · ${esc(s.role_label)} · ${esc(s.type_label)} · ${Math.floor(s.time/60)} min · <span class="gold">${s.gold} ${esc(f('ui.gold'))}</span>${s.demo?'<span class="tag">DEMO</span>':''}${s.version?' · patch '+esc(s.version):''}`;
 const n=s.next;let h='';
 if(n){h+=`<div class="big"><div class="lab">${esc(f('page.buy_now'))}</div><div class="name">${ico(n.id,'ic')}${esc(n.name)}</div>
-<div>${n.missing?esc(f(n.full>n.price?'ui.price_missing_parts':'ui.price_missing',{price:n.price,full:n.full,missing:n.missing})):`<span class="ok">${esc(n.evolve?f('ui.evolve_free',{}):f('ui.can_buy',{price:n.price}))}</span>`}</div>
+<div>${n.missing?esc(f(n.full>n.price?'ui.price_missing_parts':'ui.price_missing',{price:n.price,full:n.full,missing:n.missing})):`<span class="ok">${esc(f('ui.can_buy',{price:n.price}))}</span>`}</div>
 ${n.act&&n.act.length?`<div class="e" style="margin-top:6px;color:var(--gold)">${esc(f('ui.active',{name:n.act[0],txt:n.act[1]}))}</div>`:''}
 ${n.sell?`<div class="e" style="margin-top:6px;color:var(--red)">${ico(n.sell.id,'ics')}${esc(f('ui.sell',{item:n.sell.name}))}</div>`:''}
 ${n.missing&&n.parts.length?`<div class="e" style="margin-top:6px">${ico(n.parts[0].id,'ics')}${esc(f(n.parts[0].fx?'ui.parts_fx':'ui.parts',{item:n.parts[0].name,price:n.parts[0].price,fx:n.parts[0].fx||''}))}</div>`:''}
@@ -1147,6 +1181,7 @@ class H(BaseHTTPRequestHandler):
 # ---------- Window over the game (top right) ----------
 OVERLAY_W = 320           # width of the full panel
 ALPHA = float(CONFIG.get("transparency", 0.8))   # 1 = opaque, 0.5 = very transparent
+ALPHA_MINI = float(CONFIG.get("transparency_small", min(ALPHA, 0.55)))   # small in-game window (shop closed)
 OFF_X, OFF_Y = CONFIG.get("position_offset", [14, 70])   # offset from the top-right corner
 SHOP_THRESHOLD = 0.7      # similarity with a saved shop picture (0 to 1) that always means "shop open"
 SHOP_JUMP = 0.3           # start of a game, before your first purchase (shop contents change between games):
@@ -1374,7 +1409,7 @@ def overlay():
     def diamond(c, x, y, r, fill, outline=""):
         return c.create_polygon(x, y - r, x + r, y, x, y + r, x - r, y, fill=fill, outline=outline, tags="orn")
 
-    def draw_frame(w, h, big):
+    def draw_frame(w, h, big, alert=True, glow=0):
         """LoL-style frame: double border, ornate corners, hextech gem."""
         cv.delete("orn")
         k = SC
@@ -1397,7 +1432,10 @@ def overlay():
             diamond(cv, cx - int(1 * k), int(5 * k), max(1, int(1.5 * k)), "#a0fff6")   # highlight
             diamond(cv, cx, h - 1 - int(4 * k), max(2, int(3 * k)), BG, GOLD)          # small diamond at the bottom
         else:
-            diamond(cv, int(4 * k), h / 2, max(2, int(3 * k)), RED, "#5a1a16")          # alert gem on the left
+            diamond(cv, int(4 * k), h / 2, max(2, int(3 * k)), RED if alert else GOLD, "#5a1a16" if alert else "#785a28")   # gem on the left (red = alert)
+        if glow:
+            for i, t in enumerate((0, 0.35, 0.65)):
+                cv.create_rectangle(i, i, w - 1 - i, h - 1 - i, outline=mix(TEAL, BG, t if glow == 1 else 0.6 + t / 3), tags="orn")
         cv.tag_lower("orn")
 
     full = tk.Frame(box, bg=BG)
@@ -1440,7 +1478,13 @@ def overlay():
     act = L(full, fg=GOLD, font=(F, 8), wraplength=wl)
     after = L(full, fg=MUTE, font=(F, 8), wraplength=wl)
     lower = (why, act, parts, after)
-    warn = L(box, fg=RED, font=(F, 9, "bold"), padx=int(4 * SC), pady=0)     # the only line always visible
+    warn = L(box, fg=RED, font=(F, 9, "bold"), padx=int(4 * SC), pady=0)     # always visible
+    # Always visible too (shop closed): next item, icon + name + gold still needed
+    mini = tk.Frame(box, bg=BG)
+    mini_b = tk.Frame(mini, bg="#785a28", padx=1, pady=1)
+    mini_ico = tk.Label(mini_b, bg=BG, bd=0); mini_ico.pack()
+    mini_name = L(mini, fg=GOLD2, font=(F, 9, "bold")); mini_name.pack(side="left")
+    mini_gold = L(mini, fg=GOLD, font=(F, 9)); mini_gold.pack(side="left", padx=(int(8 * SC), 0))
 
     photos, pending = {}, set()
 
@@ -1660,6 +1704,8 @@ def overlay():
 
     visible = {"on": True}
     frame_key = {"k": None}
+    alpha_now = {"a": ALPHA}
+    ready = {"id": None, "short": False, "until": 0.0}   # glow when you can finally afford the item
 
     def refresh():
         s = STATE
@@ -1693,7 +1739,7 @@ def overlay():
                         money.config(text=T("ui.price_missing_parts" if n.get("full", 0) > n["price"] else "ui.price_missing",
                                              price=n["price"], full=n.get("full", 0), missing=n["missing"]), fg=GOLD)
                     else:
-                        money.config(text="✓ " + (T("ui.evolve_free") if n.get("evolve") else T("ui.can_buy", price=n["price"])), fg=TEAL)
+                        money.config(text="✓ " + T("ui.can_buy", price=n["price"]), fg=TEAL)
                 parts.config(fg=RED if n and n.get("sell") else MUTE)
                 set_lower([
                     (why, ("💡 " + n["why"]) if n else "", (0, 4)),
@@ -1712,7 +1758,39 @@ def overlay():
         else:
             warn.pack_forget()
 
-        show = shop or bool(danger)
+        mini_on = bool(n) and not shop             # shop open: the full panel already shows the item
+        now = time.time()
+        if not n or shop:
+            ready["until"] = 0.0
+        elif n["missing"] == 0 and ready["short"] and ready["id"] == n.get("id"):
+            ready["until"] = now + 8                   # just reached the price: glow for 8 s
+        ready["id"], ready["short"] = (n.get("id"), n["missing"] > 0) if n else (None, False)
+        glowing = mini_on and n["missing"] == 0 and now < ready["until"]
+        glow = (1 + int(now * 2) % 2) if glowing else 0     # 1 = bright, 2 = dim
+        if mini_on:
+            img = icon_for(n.get("id"), small=True)
+            if img:
+                mini_ico.config(image=img)
+                mini_b.pack(side="left", padx=(int(4 * SC), int(7 * SC)), before=mini_name)
+            else:
+                mini_b.pack_forget()
+            mini_name.config(text=n["name"])
+            if n["missing"]:
+                mini_gold.config(text=T("ui.mini_missing", missing=n["missing"]), fg=GOLD)
+            else:
+                mini_gold.config(text=T("ui.mini_recall" if glowing else "ui.mini_ready"), fg=TEAL)
+            mini.pack(fill="x", pady=(int(5 * SC) if danger else 0, 0))
+        else:
+            mini.pack_forget()
+
+        show = shop or bool(danger) or mini_on
+        a = max(ALPHA, 0.9) if glowing else ALPHA if shop else ALPHA_MINI          # more discreet while playing
+        if a != alpha_now["a"]:
+            alpha_now["a"] = a
+            try:
+                root.attributes("-alpha", a)
+            except tk.TclError:
+                pass
         if show and not visible["on"]:
             root.deiconify(); visible["on"] = True; root.after(50, win_tweaks)
         elif not show and visible["on"]:
@@ -1725,17 +1803,51 @@ def overlay():
             h = box.winfo_reqheight() + (PT + PB if shop else 2 * int(9 * SC))
             cv.coords(box_id, PX, PT if shop else int(9 * SC))
             cv.config(width=w, height=h)
-            if (w, h, shop) != frame_key["k"]:
-                frame_key["k"] = (w, h, shop)
-                draw_frame(w, h, shop)
+            if (w, h, shop, bool(danger), glow) != frame_key["k"]:
+                frame_key["k"] = (w, h, shop, bool(danger), glow)
+                draw_frame(w, h, shop, bool(danger), glow)
             place(w, h)
-        root.after(300 if shop else 700, refresh)
+        root.after(250 if glow else 300 if shop else 700, refresh)
 
     root.after(150, win_tweaks)
     watch_keys()
     detect()
     refresh()
     root.mainloop()
+
+
+# ---------- Shortcut with an icon (Windows) ----------
+def ensure_icon():
+    """icon.ico did not exist before 1.8.0: an older version that updates itself skips it."""
+    dst = os.path.join(HERE, "icon.ico")
+    if DEMO or "--no-update" in ARGS or not CONFIG.get("auto_update", True) or os.path.exists(dst):
+        return
+    try:
+        data = fetch_raw("icon.ico")
+        with open(dst, "wb") as out:
+            out.write(data)
+    except Exception:
+        pass
+
+
+def make_shortcut():
+    """A .bat file cannot have its own icon: creates a shortcut to Start.bat that has one."""
+    lnk, ico = os.path.join(HERE, "LoL Shop Advisor.lnk"), os.path.join(HERE, "icon.ico")
+    if not os.path.exists(ico):
+        return
+    try:
+        if os.path.exists(lnk):
+            with open(lnk, "rb") as f:
+                if ico.encode("utf-16-le") in f.read():
+                    return                            # already there, and the folder has not moved
+        import subprocess
+        ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:LSA_LNK);"
+              "$s.TargetPath=$env:LSA_BAT;$s.WorkingDirectory=$env:LSA_DIR;$s.IconLocation=$env:LSA_ICO+',0';$s.Save()")
+        env = dict(os.environ, LSA_LNK=lnk, LSA_BAT=os.path.join(HERE, "Start.bat"), LSA_DIR=HERE, LSA_ICO=ico)
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps], env=env, timeout=20,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":
@@ -1745,6 +1857,9 @@ if __name__ == "__main__":
         pass
     print("LoL Shop Advisor v" + VERSION)
     self_update()
+    if os.name == "nt":
+        ensure_icon()
+        make_shortcut()
     load_data()
     load_builds()
     threading.Thread(target=poll, daemon=True).start()

@@ -1,8 +1,9 @@
 {
-  "version": "1.7.0",
+  "version": "1.8.0",
   "files": [
     "shop_advisor.py",
     "Start.bat",
+    "icon.ico",
     "README.md",
     "shop_default.json",
     "builds.json",
@@ -10,7 +11,7 @@
     "lang/en.json"
   ],
   "notes": {
-    "fr": "Conseille la meilleure évolution de l'objet de support. Les bottes améliorées par la quête de rôle (ADC…) sont bien comptées.",
-    "en": "Suggests the best support item upgrade. Boots upgraded by the role quest (ADC...) are now counted."
+    "fr": "Le prochain objet et l'or manquant restent affichés en jeu. Builds dédiés pour 15 champions, le premier objet passe avant l'anti-soin, et la ligne brille quand tu as assez d'or. Champions à mana : l'objet qui donne du mana passe toujours en premier. Un raccourci avec une icône. Retrait des conseils sur l'évolution de l'objet de support : l'outil se concentre sur la boutique.",
+    "en": "The next item and the gold still needed now stay on screen. Dedicated builds for 15 champions, the first item comes before anti-heal, and the line glows when you have enough gold. Mana champions: the item that gives mana now always comes first. A shortcut with an icon. Removed the support item upgrade advice: the tool now focuses on the shop."
   }
 }

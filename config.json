@@ -1,8 +1,9 @@
 {
-  "_help": "language: auto, fr, en (or any file in lang/) · role: auto, top, jungle, mid, adc, support · transparency: 0.5 to 1 · recall_key: your recall key · position_offset: [right, top] in pixels · auto_update: update the program from GitHub · online_builds: download the latest builds from GitHub",
+  "_help": "language: auto, fr, en (or any file in lang/) · role: auto, top, jungle, mid, adc, support · transparency: 0.5 to 1 · transparency_small: same, for the small in-game window · recall_key: your recall key · position_offset: [right, top] in pixels · auto_update: update the program from GitHub · online_builds: download the latest builds from GitHub",
   "language": "auto",
   "role": "auto",
   "transparency": 0.8,
+  "transparency_small": 0.55,
   "recall_key": "B",
   "position_offset": [
     14,

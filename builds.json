@@ -1,7 +1,7 @@
 {
-  "version": "2026-12-03",
-  "patch": "16.23",
-  "_help": "Edit this file on GitHub to change the recommended builds for everyone. Each core slot lists alternatives: the first item that exists in the current patch is used. Add an explanation for a new item in texts.fr / texts.en as \"item.<English item name>\".",
+  "version": "2026-12-23",
+  "patch": "16.24",
+  "_help": "Edit this file on GitHub to change the recommended builds for everyone. \"champions\" holds the builds made for one champion, in the roles listed; the others use \"builds\" (by type). Each core slot lists alternatives: the first item that exists in the current patch is used. Add an explanation for a new item in texts.fr / texts.en as \"item.<English item name>\".",
   "builds": {
     "mk": {
       "start": ["Doran's Blade", "Health Potion"],
@@ -63,6 +63,38 @@
       "core": [["Liandry's Torment"], ["Rylai's Crystal Scepter"], ["Zhonya's Hourglass"]],
       "late": [["Void Staff"], ["Morellonomicon"]]
     }
+  },
+  "champions": {
+    "Seraphine": {"roles": ["support"], "boots": "Ionian Boots of Lucidity",
+      "core": [["Moonstone Renewer"], ["Echoes of Helia"], ["Redemption"]], "late": [["Dawncore"], ["Mikael's Blessing"]]},
+    "Lulu": {"roles": ["support"], "boots": "Ionian Boots of Lucidity",
+      "core": [["Ardent Censer"], ["Moonstone Renewer"], ["Shurelya's Battlesong"]], "late": [["Mikael's Blessing"], ["Locket of the Iron Solari"]]},
+    "Soraka": {"roles": ["support"], "boots": "Ionian Boots of Lucidity",
+      "core": [["Moonstone Renewer"], ["Redemption"], ["Dawncore"]], "late": [["Mikael's Blessing"], ["Ardent Censer"]]},
+    "Lux": {"roles": ["support"], "boots": "Sorcerer's Shoes",
+      "core": [["Luden's Echo"], ["Stormsurge"], ["Shadowflame"]], "late": [["Zhonya's Hourglass"], ["Rabadon's Deathcap"]]},
+    "Thresh": {"roles": ["support"], "boots": "Boots of Swiftness",
+      "core": [["Locket of the Iron Solari"], ["Knight's Vow"], ["Zeke's Convergence"]], "late": [["Thornmail"], ["Frozen Heart"]]},
+    "Leona": {"roles": ["support"], "boots": "Plated Steelcaps",
+      "core": [["Locket of the Iron Solari"], ["Knight's Vow"], ["Bandlepipes"]], "late": [["Thornmail"], ["Kaenic Rookern"]]},
+    "Jinx": {"roles": ["adc"], "boots": "Berserker's Greaves",
+      "core": [["Hexoptics C44"], ["Runaan's Hurricane"], ["Infinity Edge"]], "late": [["Lord Dominik's Regards"], ["Guardian Angel"]]},
+    "Caitlyn": {"roles": ["adc"], "boots": "Berserker's Greaves",
+      "core": [["Hexoptics C44"], ["Infinity Edge"], ["Lord Dominik's Regards"]], "late": [["Rapid Firecannon"], ["Guardian Angel"]]},
+    "Ezreal": {"roles": ["adc"], "boots": "Ionian Boots of Lucidity",
+      "core": [["Trinity Force"], ["Manamune"], ["Spear of Shojin"]], "late": [["Serylda's Grudge"], ["Endless Hunger"]]},
+    "Ahri": {"roles": ["mid"], "boots": "Sorcerer's Shoes",
+      "core": [["Malignance"], ["Shadowflame"], ["Zhonya's Hourglass"]], "late": [["Rabadon's Deathcap"], ["Void Staff"]]},
+    "Aurelion Sol": {"roles": ["mid", "jungle"], "boots": "Sorcerer's Shoes",
+      "core": [["Blackfire Torch"], ["Rylai's Crystal Scepter"], ["Liandry's Torment"]], "late": [["Zhonya's Hourglass"], ["Rabadon's Deathcap"]]},
+    "Yone": {"roles": ["mid", "top"], "boots": "Berserker's Greaves",
+      "core": [["Immortal Shieldbow"], ["Infinity Edge"], ["Death's Dance"]], "late": [["Guardian Angel"], ["Mortal Reminder"]]},
+    "Garen": {"roles": ["top"], "boots": "Berserker's Greaves",
+      "core": [["Stridebreaker"], ["Phantom Dancer"], ["Mortal Reminder"]], "late": [["Dead Man's Plate"], ["Force of Nature"]]},
+    "Darius": {"roles": ["top"], "boots": "Plated Steelcaps",
+      "core": [["Youmuu's Ghostblade"], ["Dead Man's Plate"], ["Death's Dance"]], "late": [["Force of Nature"], ["Sterak's Gage"]]},
+    "Master Yi": {"roles": ["jungle"], "boots": "Berserker's Greaves",
+      "core": [["Kraken Slayer"], ["The Collector"], ["Lord Dominik's Regards"]], "late": [["Death's Dance"], ["Guardian Angel"]]}
   },
   "texts": {"fr": {}, "en": {}}
 }
